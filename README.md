@@ -27,11 +27,11 @@ Cântece cu acorduri pentru foc de tabără. E o aplicație web pe care o instal
 Foaia „Cantece” se creează singură la primul acces.
 
 ### 2. GitHub Pages
-1. Pe github.com: **New repository**, numele `cantece-de-chitara`, **Public**, Create.
+1. Pe github.com: **New repository**, numele `catece_chitara`, **Public**, Create.
 2. Apasă **uploading an existing file** și trage în pagină toate fișierele și folderul `icons`. Folderul `google-apps-script` nu e necesar. Apoi **Commit changes**.
 3. Deschide `config.js` în GitHub, apasă creionul (Edit) și lipește adresa `/exec` între ghilimele la `api: ""`. Commit.
 4. **Settings → Pages**. La Source alege **Deploy from a branch**, branch **main**, folder **/ (root)**, apoi Save.
-5. După 1–2 minute, aplicația e la `https://NUMELE-TAU.github.io/cantece-de-chitara/`.
+5. După 1–2 minute, aplicația e la https://maximcosmin-jpg.github.io/catece_chitara/.
 
 ### 3. Pe iPhone
 Deschide linkul în **Safari**, apasă **Partajează → Adaugă pe ecranul principal**. Se deschide pe tot ecranul, cu iconiță proprie.
