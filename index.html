@@ -3,101 +3,155 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#183a2c">
+<meta name="theme-color" content="#F7FAF5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0F0C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Cântece de Chitară">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <title>Cântece de Chitară</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=add,arrow_back,auto_fix_high,celebration,check,close,cloud_off,delete,edit,electric_bolt,favorite,landscape,more_vert,music_note,pause,play_arrow,queue_music,refresh,remove,search,swap_horiz,text_decrease,text_increase,upload_file&display=block" rel="stylesheet">
 <style>
-/* VOICE: cald, de seară la foc, dar limpede ca o unealtă.
-   IDEA: caietul de cântece cu acorduri scrise deasupra silabelor.
-   PICTURE: lista de cântece și ecranul de cântat sunt imaginea; un brâu de munți brad-verde în antet.
-   COLOUR and TYPE: verde de brad, alb, flacără #e2502b pentru acorduri; Archivo + Atkinson Hyperlegible.
-   LAYOUT: o coloană calmă, max 900px; bară de control fixă jos în modul de cântat. */
+/* Material 3, schemă tonală din verdele de brad #2E6B4F.
+   Roboto Flex pentru tot; acordurile în primary, bold.
+   Ecrane: listă (bară de sus, căutare, filtre, listă pe 2 rânduri, FAB),
+   cântec (bară de sus + meniu, chips, versuri, bară de jos cu FAB),
+   formular pe tot ecranul (închide / Salvează). */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0e1a15);--ink:light-dark(#14231c,#e9efe9);--soft:light-dark(#5b6b62,#9fb2a7);
---pine:#183a2c;--pine2:#24523f;--line:light-dark(#dde5df,#24352d);--card:light-dark(#f3f7f4,#15251e);
---fire:light-dark(#d9461f,#ff7a4d);--on:#fff}
+--primary:light-dark(#306A4F,#A3D1B6);--on-primary:light-dark(#FFFFFF,#1D4834);
+--primary-container:light-dark(#B3F0CE,#305B46);--on-primary-container:light-dark(#0F3F2A,#BFEED2);
+--secondary-container:light-dark(#D0E8D8,#2B4034);--on-secondary-container:light-dark(#2F4539,#ADC5B5);
+--tertiary-container:light-dark(#B5F0F5,#1F5C61);--on-tertiary-container:light-dark(#174C50,#B5F0F5);
+--error:light-dark(#A83836,#FA746F);
+--surface:light-dark(#F7FAF5,#0B0F0C);--on-surface:light-dark(#1C241F,#DEE8DF);--on-surface-variant:light-dark(#4F5852,#A4AEA6);
+--sc-low:light-dark(#EFF5EF,#0F1511);--sc:light-dark(#E8F0E9,#141B17);--sc-high:light-dark(#E2EAE3,#1A211D);--sc-highest:light-dark(#DBE5DC,#1F2822);
+--outline:light-dark(#737D76,#6E7871);--outline-variant:light-dark(#C3CCC5,#414A44);
+--inverse-surface:light-dark(#2B322D,#DEE8DF);--inverse-on-surface:light-dark(#EEF2EE,#1C241F);
+--elev2:0 1px 2px rgba(0,0,0,.3),0 2px 6px 2px rgba(0,0,0,.15);--elev3:0 1px 3px rgba(0,0,0,.3),0 4px 8px 3px rgba(0,0,0,.15)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-.wrap{max-width:900px;margin:0 auto;padding:0 max(4vw,16px)}
-header.top{background:var(--pine);color:var(--on);position:relative;overflow:hidden}
-header.top .wrap{padding-top:calc(28px + env(safe-area-inset-top));padding-bottom:64px;display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
-header.top h1{font-size:clamp(32px,6vw,48px);font-weight:800}
-header.top p{margin:6px 0 0;color:#cfe0d6}
-header.top svg{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:56px}
-.btn{min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700}
-.btn.primary{background:var(--fire);border-color:var(--fire);color:#fff}
-.btn.ghost{background:transparent}
-.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.chip:focus-visible,.song:focus-visible{outline:3px solid var(--fire);outline-offset:2px}
-.tools{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 12px}
-.tools input{flex:1 1 240px;min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.chip{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;font-weight:700;font-size:15px}
-.chip[aria-pressed=true]{background:var(--pine2);border-color:var(--pine2);color:#fff}
-.list{list-style:none;margin:0 0 48px;padding:0;border-top:1px solid var(--line)}
-.song{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line);cursor:pointer;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-top:0}
-.song b{font-family:Archivo,sans-serif;font-size:19px}
-.song small{color:var(--soft);font-size:15px}
-.tag{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--card);color:var(--soft);white-space:nowrap}
-.fav{color:var(--fire)}
-.empty{padding:40px 0;color:var(--soft)}
-.note{font-size:14px;color:var(--soft);margin:0 0 12px}
-/* modul de cântat */
-.sheet{padding-top:24px;padding-bottom:160px}
-header.top .btn{background:#24523f;border-color:#3c6b57;color:#fff}header.top .btn.primary{background:var(--fire);border-color:var(--fire)}
-.sheet h2{font-size:clamp(28px,5vw,40px)}
-.sheet .by{color:var(--soft);margin:6px 0 22px}
-.lyr{font-size:var(--fs,19px)}
-.ln{margin:0 0 .25em;line-height:1.25}
-.ln.plain{margin-bottom:.35em}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--surface)}
+body{margin:0;background:var(--surface);color:var(--on-surface);font:400 16px/1.5 "Roboto Flex",Roboto,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+.ms{font-family:"Material Symbols Rounded";font-size:24px;line-height:1;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;direction:ltr;font-feature-settings:"liga";-webkit-font-smoothing:antialiased;display:inline-block;width:1em;overflow:hidden;user-select:none}
+.fill{font-variation-settings:"FILL" 1}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.page{max-width:720px;margin:0 auto;padding:0 16px}
+/* state layer */
+.sl{position:relative;overflow:hidden}
+.sl::after{content:"";position:absolute;inset:0;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none;border-radius:inherit}
+.sl:hover::after{opacity:.08}.sl:active::after{opacity:.12}
+/* top app bar */
+.tab{position:sticky;top:0;z-index:4;background:var(--surface);padding-top:env(safe-area-inset-top)}
+.tab.scrolled{background:var(--sc)}
+.tab .row{display:flex;align-items:center;gap:4px;height:64px;max-width:720px;margin:0 auto;padding:0 4px}
+.tab .ttl{flex:1;font-size:22px;line-height:28px;font-weight:400;margin:0 0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.large{font-size:32px;line-height:40px;font-weight:450;margin:4px 0 16px;letter-spacing:-.2px}
+.ib{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--on-surface-variant);flex:none}
+.ib[aria-pressed=true]{color:var(--primary)}
+/* search bar */
+.search{display:flex;align-items:center;gap:12px;height:56px;border-radius:28px;background:var(--sc-high);padding:0 16px;color:var(--on-surface-variant)}
+.search input{flex:1;border:0;background:none;outline:0;font-size:16px;height:100%;color:var(--on-surface)}
+.search input::placeholder{color:var(--on-surface-variant)}
+.search:focus-within{outline:2px solid var(--primary)}
+/* chips */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 16px 8px;margin:0 -16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:32px;border-radius:8px;border:1px solid var(--outline-variant);padding:0 16px;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--on-surface-variant)}
+.chip .ms{font-size:18px}
+.chip[aria-pressed=true]{background:var(--secondary-container);border-color:transparent;color:var(--on-secondary-container);padding-left:8px}
+.chip.assist{color:var(--on-surface);padding:0 12px;pointer-events:none}
+.chip.assist .ms{color:var(--primary)}
+/* list */
+.list{list-style:none;margin:8px -16px 0;padding:0 0 120px}
+.li{display:flex;align-items:center;gap:16px;width:100%;min-height:72px;padding:8px 8px 8px 16px;text-align:left}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}
+.av .ms{font-size:22px}
+.av.c0{background:var(--primary-container);color:var(--on-primary-container)}
+.av.c1{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+.av.c2{background:var(--secondary-container);color:var(--on-secondary-container)}
+.li .tx{flex:1;display:grid}
+.li .h{font-size:16px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .s{font-size:14px;line-height:20px;color:var(--on-surface-variant);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .fv{color:var(--primary);margin-right:12px}
+.banner{display:flex;gap:12px;align-items:flex-start;margin:8px 0 0;padding:12px 16px;border-radius:12px;background:var(--sc-low);color:var(--on-surface-variant);font-size:14px;line-height:20px}
+.banner .ms{font-size:20px}
+.empty{text-align:center;padding:64px 16px;color:var(--on-surface-variant)}
+.empty .ms{font-size:48px;color:var(--primary);width:auto}
+.empty p{margin:12px 0 20px}
+/* buttons */
+.btn{height:40px;border-radius:20px;padding:0 24px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn .ms{font-size:18px}
+.btn.filled{background:var(--primary);color:var(--on-primary)}
+.btn.tonal{background:var(--secondary-container);color:var(--on-secondary-container);padding:0 16px}
+.btn.outlined{border:1px solid var(--outline-variant);color:var(--on-surface-variant);padding:0 16px}
+.btn.text{color:var(--primary);padding:0 12px}
+.btn.danger{color:var(--error);padding:0 12px}
+.btn:disabled{opacity:.5}
+.fab{position:fixed;right:max(16px,calc(50vw - 344px));bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;height:56px;border-radius:16px;padding:0 20px 0 16px;display:inline-flex;align-items:center;gap:12px;background:var(--primary-container);color:var(--on-primary-container);font-size:16px;font-weight:500;box-shadow:var(--elev3)}
+/* song */
+.sheet{padding-bottom:140px}
+.sheet h1{font-size:28px;line-height:36px;font-weight:450;margin:8px 0 4px;text-wrap:balance}
+.sheet .by{color:var(--on-surface-variant);margin:0}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 8px}
+.hint{font-size:12px;line-height:16px;color:var(--on-surface-variant);margin:8px 0 0}
+.lyr{font-size:var(--fs,19px);margin-top:16px}
+.ln{margin:0 0 .3em;line-height:1.3}
+.ln.plain{margin-bottom:.4em}
 .sg{display:inline-block;vertical-align:bottom;white-space:pre}
-.sg .c{display:block;color:var(--fire);font-weight:700;font-family:Archivo,sans-serif;font-size:.85em;min-height:1.2em;padding-right:.35em}
-.sg .c.g{opacity:.55;font-style:italic}
-.lbl{font-family:Archivo,sans-serif;font-weight:700;color:var(--soft);margin:1.1em 0 .3em;font-size:.8em;letter-spacing:.02em}
-.gap{height:.9em}
-.bar{position:fixed;left:0;right:0;bottom:0;background:var(--pine);color:#fff;padding:10px max(3vw,10px) calc(10px + env(safe-area-inset-bottom));z-index:5}
-.bar .wrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;padding:0}
-.bar button{min-height:44px;min-width:44px;border-radius:10px;border:1px solid #3c6b57;background:#24523f;color:#fff;font-weight:700;padding:6px 12px}
-.bar button.go{background:var(--fire);border-color:var(--fire);min-width:110px}
-.bar .val{min-width:3.2em;text-align:center;font-variant-numeric:tabular-nums}
-.bar .grp{display:flex;align-items:center;gap:4px}
-.bar label{font-size:13px;color:#cfe0d6;margin-right:2px}
-/* formular */
-.form{padding-top:24px;padding-bottom:64px;display:grid;gap:14px;max-width:720px}
-.form label{display:grid;gap:6px;font-weight:700}
-.form input,.form select,.form textarea{min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px;font-weight:400}
-.form textarea{min-height:300px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;line-height:1.45;white-space:pre;overflow-x:auto}
-.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.row2.ta{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end}
-.row3{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:12px}
-.swap{min-height:44px;min-width:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:18px}
-.auto{margin:0;font-size:14px;color:var(--fire);font-weight:700;min-height:0}.auto:empty{display:none}
-.form input.filled{border-color:var(--fire);box-shadow:0 0 0 1px var(--fire) inset}
-.hint{font-size:14px;color:var(--soft);font-weight:400}
-.actions{display:flex;gap:10px;flex-wrap:wrap}
-.prev{border:1px dashed var(--line);border-radius:12px;padding:12px 16px}
-.dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;z-index:10;padding:16px}
-.dlg>div{background:var(--bg);border-radius:16px;padding:22px;max-width:380px;display:grid;gap:14px}
-.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:20;font-size:15px}
-@media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}.row2.ta{grid-template-columns:minmax(0,1fr) auto}.row2.ta label:last-child{grid-column:1/-1}.row3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row3 label:first-child{grid-column:1/-1}.bar label{display:none}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.sg .c{display:block;color:var(--primary);font-weight:700;font-size:.82em;min-height:1.25em;padding-right:.35em;font-variation-settings:"opsz" 14}
+.sg .c.g{opacity:.5;font-style:italic;font-weight:600}
+.lbl{display:inline-block;margin:1.2em 0 .5em;padding:2px 10px;border-radius:8px;background:var(--sc-high);color:var(--on-surface-variant);font-size:13px;font-weight:600}
+.gap{height:.8em}
+.bab{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--sc);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bab .row{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:8px}
+.grp{display:flex;align-items:center}
+.grp .ib{width:40px;height:40px}
+.val{display:grid;justify-items:center;min-width:44px;line-height:1.1}
+.val b{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.val small{font-size:11px;color:var(--on-surface-variant)}
+.bab .play{margin-left:auto;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--primary-container);color:var(--on-primary-container)}
+.menu{position:fixed;z-index:9;min-width:220px;padding:8px 0;border-radius:4px;background:var(--sc);box-shadow:var(--elev2)}
+.menu button{display:flex;align-items:center;gap:12px;width:100%;height:48px;padding:0 16px;font-size:14px;color:var(--on-surface)}
+.menu .ms{color:var(--on-surface-variant)}
+/* form */
+.form{display:grid;gap:20px;padding:8px 0 64px}
+.tf{position:relative;display:block}
+.tf input,.tf textarea{width:100%;border:1px solid var(--outline);border-radius:4px;background:transparent;padding:16px;font-size:16px;outline:0;color:var(--on-surface)}
+.tf textarea{min-height:280px;resize:vertical;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:14px;line-height:1.5;white-space:pre;overflow-x:auto}
+.tf span{position:absolute;left:12px;top:16px;padding:0 4px;color:var(--on-surface-variant);background:var(--surface);transition:transform .15s,font-size .15s,top .15s;pointer-events:none;font-size:16px;line-height:24px}
+.tf input:focus,.tf textarea:focus{border:2px solid var(--primary);padding:15px}
+.tf input:focus+span,.tf textarea:focus+span{color:var(--primary)}
+.tf input:not(:placeholder-shown)+span,.tf input:focus+span,.tf textarea:not(:placeholder-shown)+span,.tf textarea:focus+span{top:-12px;font-size:12px}
+.tf.filled input{border-color:var(--primary);background:color-mix(in srgb,var(--primary-container) 35%,transparent)}
+.r2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
+.r3{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:12px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.auto{margin:0;font-size:14px;color:var(--primary);font-weight:500}.auto:empty{display:none}
+.card{border:1px solid var(--outline-variant);border-radius:12px;padding:16px}
+.card h3{font-size:14px;font-weight:500;color:var(--on-surface-variant);margin:0 0 4px}
+.file{position:absolute;width:1px;height:1px;opacity:0}
+/* snackbar, dialog */
+.snack{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;min-width:min(344px,calc(100vw - 32px));max-width:calc(100vw - 32px);padding:14px 16px;border-radius:4px;background:var(--inverse-surface);color:var(--inverse-on-surface);font-size:14px;box-shadow:var(--elev3);animation:up .2s ease-out}
+@keyframes up{from{transform:translate(-50%,12px);opacity:0}}
+.scrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.32);display:grid;place-items:center;padding:24px}
+.dlg{width:min(312px,100%);background:var(--sc-high);border-radius:28px;padding:24px;display:grid;gap:16px}
+.dlg h2{font-size:24px;line-height:32px;font-weight:400;margin:0}
+.dlg p{margin:0;color:var(--on-surface-variant);font-size:14px;line-height:20px}
+.dlg .acts{justify-content:flex-end}
+@media(max-width:600px){.r3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.r3 .tf:first-child{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script src="config.js"></script>
-
 <script id="core">
 /* ---- nucleu: acorduri, parsare, transpunere (testabil separat) ---- */
 const CHORD_RE=/^\(?[A-H][#b]?(?:m(?!aj)|min|maj|M|dim|aug|sus|add)?\d{0,2}(?:(?:sus|add|maj)\d{1,2}|[#b]\d{1,2})*(?:\/[A-H][#b]?)?\)?$/;
@@ -257,24 +311,31 @@ if(typeof module!=="undefined")module.exports={isChord,isChordLine,toChordPro,pa
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ic=(n,fill)=>`<span class="ms${fill?" fill":""}" aria-hidden="true">${n}</span>`;
 const CATS=["Munte","Folk","Rock","Colinde","Altele"];
+const CAT_ICON={Munte:["landscape",0],Folk:["music_note",1],Rock:["electric_bolt",2],Colinde:["celebration",1],Altele:["queue_music",2]};
+const catIcon=c=>CAT_ICON[c]||["queue_music",2];
 const LS={get(k,d){try{const v=localStorage.getItem("cantece:"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("cantece:"+k,JSON.stringify(v))}catch(e){}}};
-const S={songs:[],loaded:false,shared:false,readOnly:false,view:"list",id:null,q:"",cat:"Toate",favs:LS.get("favs",[]),fs:LS.get("fs",19),speed:LS.get("spd",5),tr:0,playing:false,stale:false};
+const S={songs:[],loaded:false,shared:false,view:"list",id:null,q:"",cat:"Toate",favs:LS.get("favs",[]),fs:LS.get("fs",19),speed:LS.get("spd",5),tr:0,playing:false,stale:false};
 const API=(window.CANTECE&&window.CANTECE.api)||"";
+let col=null; // baza de date a paginii, când aplicația rulează în Claude
 
-/* ---- stocare: tabelul Google (prin Apps Script) + copie locală pentru offline ---- */
+/* ---- stocare: tabelul Google (Apps Script), baza de date din Claude, sau doar telefonul ---- */
 async function call(action,payload){
   const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,key:LS.get("key",""),...payload})});
   const j=await r.json();if(j.error)throw{code:j.error};return j;
 }
+async function withKey(fn){let tries=0;for(;;){try{return await fn()}catch(e){if(e.code==="bad_key"&&tries++<2){const k=await askKey(tries>1);if(!k)throw e;LS.set("key",k)}else throw e}}}
 function cache(){LS.set("songs",S.songs)}
 const store={
   async save(song){
-    if(API){let tries=0;for(;;){try{await call("save",{song});break}catch(e){if(e.code==="bad_key"&&tries++<2){const k=await askKey(tries>1);if(!k)throw e;LS.set("key",k)}else throw e}}}
+    if(col)await col.doc(song.id).set(song);
+    else if(API)await withKey(()=>call("save",{song}));
     const i=S.songs.findIndex(x=>x.id===song.id);if(i>=0)S.songs[i]=song;else S.songs.push(song);cache();
   },
   async remove(id){
-    if(API){let tries=0;for(;;){try{await call("delete",{id});break}catch(e){if(e.code==="bad_key"&&tries++<2){const k=await askKey(tries>1);if(!k)throw e;LS.set("key",k)}else throw e}}}
+    if(col)await col.doc(id).delete();
+    else if(API)await withKey(()=>call("delete",{id}));
     S.songs=S.songs.filter(x=>x.id!==id);cache();
   }
 };
@@ -286,48 +347,66 @@ async function sync(){
   catch(e){S.stale=true}
   finally{syncing=false;S.loaded=true;render()}
 }
-function boot(){S.songs=LS.get("songs",[]);S.loaded=!API||S.songs.length>0;render();sync()}
-function askKey(wrong){return new Promise(res=>{
-  const d=document.createElement("div");d.className="dlg";
-  d.innerHTML=`<form role="dialog" aria-modal="true"><p style="margin:0">${wrong?"Codul nu e bun. Încearcă din nou.":"Ca să adaugi sau să modifici cântece ai nevoie de codul grupului."}</p><input class="keyin" type="password" autocomplete="off" placeholder="Codul grupului" style="min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font-size:16px"><div class="actions"><button class="btn primary">Continuă</button><button class="btn" type="button" data-k="n">Renunță</button></div></form>`;
-  const done=v=>{d.remove();res(v)};
-  d.querySelector("form").onsubmit=e=>{e.preventDefault();done(d.querySelector("input").value.trim()||null)};
-  d.querySelector("[data-k=n]").onclick=()=>done(null);
-  document.body.appendChild(d);d.querySelector("input").focus();
-})}
+function useClaudeDb(){
+  const t=setTimeout(()=>{S.loaded=true;render()},10000);
+  window.claude.use("db").then(d=>{
+    if(!d){clearTimeout(t);S.loaded=true;render();return}
+    col=d.collection("songs");
+    col.onSnapshot(snap=>{S.songs=snap.docs.map(x=>({...x.data(),id:x.id}));S.loaded=true;S.shared=true;if(!snap.metadata.fromCache){clearTimeout(t);S.stale=false}cache();render()},
+      ()=>{clearTimeout(t);S.loaded=true;S.stale=true;render()});
+  }).catch(()=>{clearTimeout(t);S.loaded=true;render()});
+}
+function boot(){
+  S.songs=LS.get("songs",[]);
+  if(API){S.loaded=S.songs.length>0;render();sync()}
+  else if(window.claude?.use){S.loaded=S.songs.length>0;render();useClaudeDb()}
+  else{S.loaded=true;render()}
+}
 
-/* ---- utilitare UI ---- */
-function toast(msg){const d=document.createElement("div");d.className="toast";d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
-function ask(msg,ok){const d=document.createElement("div");d.className="dlg";d.innerHTML=`<div role="dialog" aria-modal="true"><p style="margin:0">${esc(msg)}</p><div class="actions"><button class="btn primary" data-a="y">Da, șterge</button><button class="btn" data-a="n">Renunță</button></div></div>`;
-  d.onclick=e=>{const a=e.target.dataset.a;if(a||e.target===d){d.remove();if(a==="y")ok()}};document.body.appendChild(d);d.querySelector("[data-a=n]").focus()}
+/* ---- componente: snackbar, dialog, meniu ---- */
+function toast(msg){document.querySelector(".snack")?.remove();const d=document.createElement("div");d.className="snack";d.setAttribute("role","status");d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),3000)}
+function dialog(html,onReady){const d=document.createElement("div");d.className="scrim";d.innerHTML=`<div class="dlg" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(d);onReady(d,()=>d.remove())}
+function ask(title,msg,okLabel,ok){dialog(`<h2>${esc(title)}</h2><p>${esc(msg)}</p><div class="acts"><button class="btn text sl" data-a="n">Renunță</button><button class="btn text sl" data-a="y">${esc(okLabel)}</button></div>`,(d,close)=>{
+  d.onclick=e=>{const a=e.target.closest("[data-a]")?.dataset.a;if(a||e.target===d){close();if(a==="y")ok()}};d.querySelector("[data-a=n]").focus()})}
+function askKey(wrong){return new Promise(res=>dialog(`<h2>Codul grupului</h2><p>${wrong?"Codul nu e bun. Încearcă din nou.":"Ca să adaugi sau să modifici cântece, scrie codul primit de la cel care a făcut cântecarul."}</p>
+  <form class="acts" style="display:grid;gap:16px"><label class="tf"><input type="password" autocomplete="off" placeholder=" "><span>Cod</span></label><div class="acts" style="justify-content:flex-end"><button type="button" class="btn text sl" data-k="n">Renunță</button><button class="btn text sl">Continuă</button></div></form>`,(d,close)=>{
+  const done=v=>{close();res(v)};d.querySelector("form").onsubmit=e=>{e.preventDefault();done(d.querySelector("input").value.trim()||null)};
+  d.querySelector("[data-k=n]").onclick=()=>done(null);d.querySelector("input").focus()}))}
+function closeMenu(){document.querySelector(".menu")?.remove()}
+function openMenu(btn,items){closeMenu();const m=document.createElement("div");m.className="menu";m.setAttribute("role","menu");
+  m.innerHTML=items.map(([icon,label,attr])=>`<button class="sl" role="menuitem" ${attr}>${ic(icon)}${esc(label)}</button>`).join("");
+  document.body.appendChild(m);const r=btn.getBoundingClientRect();m.style.top=(r.bottom+4)+"px";m.style.right=Math.max(8,innerWidth-r.right)+"px";m.querySelector("button").focus()}
+
 const cats=()=>[...new Set([...CATS,...S.songs.map(s=>s.category).filter(Boolean)])];
-const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
-function go(view,id){stopScroll();S.view=view;S.id=id??null;S.tr=0;render();window.scrollTo(0,0)}
-
-/* ---- antet ---- */
-const peaks=`<svg viewBox="0 0 1200 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 56 L0 38 L90 14 L160 34 L250 4 L330 30 L420 16 L520 40 L610 10 L700 32 L790 18 L880 42 L980 8 L1070 30 L1140 20 L1200 34 L1200 56Z" fill="#24523f"/><path d="M0 56 L0 46 L120 30 L210 46 L300 26 L400 48 L500 32 L640 50 L760 30 L860 48 L960 34 L1080 50 L1200 40 L1200 56Z" fill="var(--bg)"/></svg>`;
-function header(sub){return `<header class="top"><div class="wrap"><div><h1>Cântece de Chitară</h1><p>${esc(sub)}</p></div>
-${S.view==="list"?`<div class="actions">${API?`<button class="btn" data-sync aria-label="Reîncarcă lista">↻</button>`:""}<button class="btn primary" data-go="add">+ Adaugă cântec</button></div>`:`<button class="btn" data-go="list">← Toate cântecele</button>`}</div>${peaks}</header>`}
+const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function go(view,id){stopScroll();closeMenu();S.view=view;S.id=id??null;S.tr=0;render();window.scrollTo(0,0)}
+function openForm(id){stopScroll();closeMenu();S.tr=0;S.view="form";S.id=id;$("#app").innerHTML="";render();window.scrollTo(0,0)}
 
 /* ---- lista ---- */
 function listView(){
   const q=norm(S.q);
-  let items=S.songs.filter(s=>(S.cat==="Toate"||(S.cat==="★ Favorite"?S.favs.includes(s.id):s.category===S.cat))&&(!q||norm(s.title+" "+s.artist+" "+s.body).includes(q)));
-  items.sort((a,b)=>a.title.localeCompare(b.title,"ro"));
-  const chips=["Toate","★ Favorite",...cats()].map(c=>`<button class="chip" aria-pressed="${S.cat===c}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
-  const rows=items.map(s=>`<li><button class="song" data-open="${esc(s.id)}"><span><b>${S.favs.includes(s.id)?'<span class="fav">★</span> ':""}${esc(s.title)}</b><br><small>${esc(s.artist||"Necunoscut")}</small></span><span class="tag">${esc(s.category||"Altele")}</span></button></li>`).join("");
+  const items=S.songs.filter(s=>(S.cat==="Toate"||(S.cat==="Favorite"?S.favs.includes(s.id):s.category===S.cat))&&(!q||norm(s.title+" "+s.artist+" "+s.body).includes(q)))
+    .sort((a,b)=>a.title.localeCompare(b.title,"ro"));
+  const chip=(c,icon)=>{const on=S.cat===c;return `<button class="chip sl" aria-pressed="${on}" data-cat="${esc(c)}">${on?ic("check"):icon?ic(icon):""}${esc(c)}</button>`};
+  const chips=[chip("Toate"),chip("Favorite","favorite"),...cats().map(c=>chip(c))].join("");
+  const rows=items.map(s=>{const[icn,tone]=catIcon(s.category);const sub=[s.artist||"Artist necunoscut",s.key&&("ton "+s.key),s.capo&&("capo "+s.capo)].filter(Boolean).map(esc).join(", ");
+    return `<li><button class="li sl" data-open="${esc(s.id)}"><span class="av c${tone}">${ic(icn)}</span><span class="tx"><span class="h">${esc(s.title)}</span><span class="s">${sub}</span></span>${S.favs.includes(s.id)?`<span class="fv">${ic("favorite",1)}</span>`:""}</button></li>`}).join("");
   const n=S.songs.length;
-  return header(n?`${n} ${n===1?"cântec":"cântece"} pentru foc de tabără`:"Cântecele tale, cu acorduri")+`<main class="wrap">
-  <div class="tools"><input id="q" type="search" placeholder="Caută titlu, artist sau un vers…" value="${esc(S.q)}" aria-label="Caută"></div>
+  let status="";
+  if(!API&&!S.shared&&S.loaded)status=`<p class="banner">${ic("cloud_off")}<span>Cântecele se salvează doar pe acest dispozitiv. Leagă aplicația de tabelul Google ca să le vadă și prietenii.</span></p>`;
+  else if(S.stale)status=`<p class="banner">${ic("cloud_off")}<span>Fără conexiune. Vezi cântecele salvate pe telefon; adăugarea merge când ai semnal.</span></p>`;
+  const empty=!S.loaded?`<div class="empty"><p>Se încarcă cântecele…</p></div>`
+    :!items.length?(n?`<div class="empty"><p>Niciun cântec nu se potrivește.</p></div>`
+    :`<div class="empty">${ic("queue_music")}<p>Încă nu ai niciun cântec.</p><button class="btn filled sl" data-add>${ic("add")}Adaugă primul cântec</button></div>`):"";
+  return `<header class="tab"><div class="row"><span class="ttl"></span>${API?`<button class="ib sl" data-sync aria-label="Reîncarcă lista">${ic("refresh")}</button>`:""}</div></header>
+  <main class="page"><h1 class="large">Cântece de Chitară</h1>
+  <label class="search">${ic("search")}<input id="q" type="search" placeholder="Caută titlu, artist sau vers" value="${esc(S.q)}" aria-label="Caută"></label>
   <div class="chips" role="group" aria-label="Categorii">${chips}</div>
-  ${!S.loaded?`<p class="empty">Se încarcă cântecele…</p>`:""}
-  ${!API?`<p class="note">Aplicația nu e legată încă de tabelul Google: cântecele se salvează doar pe acest dispozitiv.</p>`:""}
-  ${API&&S.stale?`<p class="note">Fără conexiune: vezi cântecele salvate pe telefon. Adăugarea merge doar online.</p>`:""}
-  ${S.loaded&&!items.length?`<p class="empty">${n?"Niciun cântec nu se potrivește.":"Încă nu e niciun cântec. Apasă „Adaugă cântec” și lipește primul text."}</p>`:""}
-  <ul class="list">${rows}</ul></main>`;
+  ${status}${empty}<ul class="list">${rows}</ul></main>
+  ${n?`<button class="fab sl" data-add>${ic("add")}Adaugă</button>`:""}`;
 }
 
-/* ---- modul de cântat ---- */
+/* ---- cântecul ---- */
 function lineHTML(b){
   if(!b.chords)return `<div class="ln plain">${esc(b.segs.map(s=>s.t).join(""))}</div>`;
   let h="";
@@ -338,81 +417,89 @@ function lineHTML(b){
   }
   return `<div class="ln">${h}</div>`;
 }
+const blocksHTML=bs=>bs.map(b=>b.type==="gap"?`<div class="gap"></div>`:b.type==="label"?`<div class="lbl">${esc(b.text)}</div>`:lineHTML(b)).join("");
 function songView(){
   const s=S.songs.find(x=>x.id===S.id);
-  if(!s)return header("")+`<main class="wrap"><p class="empty">Cântecul nu mai există.</p></main>`;
-  const body=parseSong(s.body).map(b=>b.type==="gap"?`<div class="gap"></div>`:b.type==="label"?`<div class="lbl">${esc(b.text)}</div>`:lineHTML(b)).join("");
-  const fav=S.favs.includes(s.id);
-  return `<header class="top"><div class="wrap" style="padding-bottom:56px"><button class="btn" data-go="list">← Toate cântecele</button>
-  <div class="actions"><button class="btn ghost" style="color:#fff" data-fav="${esc(s.id)}" aria-pressed="${fav}">${fav?"★ Favorit":"☆ Favorit"}</button>${S.readOnly?"":`<button class="btn ghost" style="color:#fff" data-edit="${esc(s.id)}">Editează</button>`}</div></div>${peaks}</header>
-  <main class="wrap sheet" id="sheet"><h2>${esc(s.title)}</h2><p class="by">${esc(s.artist||"")}${s.artist?" · ":""}${esc(s.category||"")}${s.capo?` · capodastru ${esc(s.capo)}`:""}${s.key?` · ton ${esc(transpose(s.key,S.tr))}`:""}</p>
-  ${hasChords(s.body)?"":`<p class="note">Cântecul nu are încă acorduri. Le poți adăuga din „Editează”.</p>`}
-  ${/class="c g"/.test(body)?`<p class="note">Acordurile estompate sunt repetate de la strofa-model.</p>`:""}
+  const back=`<button class="ib sl" data-go="list" aria-label="Înapoi la listă">${ic("arrow_back")}</button>`;
+  if(!s)return `<header class="tab"><div class="row">${back}</div></header><main class="page"><div class="empty"><p>Cântecul nu mai există.</p></div></main>`;
+  const body=blocksHTML(parseSong(s.body)),fav=S.favs.includes(s.id),[icn]=catIcon(s.category);
+  const chips=[`<span class="chip assist">${ic(icn)}${esc(s.category||"Altele")}</span>`,s.key&&`<span class="chip assist">Ton ${esc(transpose(s.key,S.tr))}</span>`,s.capo&&`<span class="chip assist">Capodastru ${esc(s.capo)}</span>`].filter(Boolean).join("");
+  const tr=S.tr>0?"+"+S.tr:String(S.tr);
+  return `<header class="tab"><div class="row">${back}<span class="ttl" id="bar-ttl"></span>
+   <button class="ib sl" data-fav="${esc(s.id)}" aria-pressed="${fav}" aria-label="${fav?"Scoate de la favorite":"Adaugă la favorite"}">${ic("favorite",fav)}</button>
+   <button class="ib sl" data-more aria-label="Mai multe opțiuni" aria-haspopup="menu">${ic("more_vert")}</button></div></header>
+  <main class="page sheet" id="sheet"><h1>${esc(s.title)}</h1>${s.artist?`<p class="by">${esc(s.artist)}</p>`:""}
+  <div class="meta">${chips}</div>
+  ${hasChords(s.body)?"":`<p class="banner">${ic("edit")}<span>Cântecul nu are încă acorduri. Le poți adăuga din meniul ⋮ → Editează.</span></p>`}
+  ${/class="c g"/.test(body)?`<p class="hint">Acordurile estompate sunt repetate de la strofa cu aceeași formă.</p>`:""}
   <div class="lyr" style="--fs:${S.fs}px">${body}</div></main>
-  <nav class="bar" aria-label="Control"><div class="wrap">
-   <button class="go" data-play>${S.playing?"❚❚ Pauză":"▶ Derulează"}</button>
-   <span class="grp"><label>Viteză</label><button data-sp="-1" aria-label="Mai încet">−</button><span class="val" id="spv">${S.speed}</span><button data-sp="1" aria-label="Mai repede">+</button></span>
-   <span class="grp"><label>Ton</label><button data-tr="-1" aria-label="Coboară un semiton">♭</button><span class="val">${S.tr>0?"+":""}${S.tr}</span><button data-tr="1" aria-label="Urcă un semiton">♯</button></span>
-   <span class="grp"><label>Text</label><button data-fs="-1" aria-label="Text mai mic">A−</button><button data-fs="1" aria-label="Text mai mare">A+</button></span>
+  <nav class="bab" aria-label="Control"><div class="row">
+   <div class="grp"><button class="ib sl" data-tr="-1" aria-label="Coboară un semiton">${ic("remove")}</button><span class="val"><b>${tr}</b><small>ton</small></span><button class="ib sl" data-tr="1" aria-label="Urcă un semiton">${ic("add")}</button></div>
+   <div class="grp"><button class="ib sl" data-sp="-1" aria-label="Derulare mai lentă">${ic("remove")}</button><span class="val"><b id="spv">${S.speed}</b><small>viteză</small></span><button class="ib sl" data-sp="1" aria-label="Derulare mai rapidă">${ic("add")}</button></div>
+   <button class="play sl" data-play aria-label="${S.playing?"Oprește derularea":"Pornește derularea"}">${ic(S.playing?"pause":"play_arrow",1)}</button>
   </div></nav>`;
 }
 
-/* ---- adăugare / editare ---- */
+/* ---- adăugare / editare (ecran întreg) ---- */
 function formView(){
-  const s=S.songs.find(x=>x.id===S.id)||{title:"",artist:"",category:S.cat!=="Toate"&&S.cat!=="★ Favorite"?S.cat:"",body:"",capo:"",key:""};
+  const s=S.songs.find(x=>x.id===S.id)||{title:"",artist:"",category:S.cat!=="Toate"&&S.cat!=="Favorite"?S.cat:"",body:"",capo:"",key:""};
   const caAuto=S.id?"":` data-auto="${esc(s.category)}"`;
-  return header(S.id?"Editează cântecul":"Adaugă un cântec")+`<main class="wrap"><form class="form" id="f">
-  <label>Fișier text (opțional)<input type="file" id="file" accept=".txt,.cho,.chopro,.crd,text/plain"><span class="hint">Un .txt sau .cho; textul apare mai jos.</span></label>
+  const tf=(id,label,val,extra="")=>`<label class="tf"><input id="${id}" placeholder=" " value="${esc(val||"")}"${extra}><span>${label}</span></label>`;
+  return `<header class="tab"><div class="row"><button class="ib sl" data-go="${S.id?"song":"list"}" ${S.id?`data-id="${esc(S.id)}"`:""} aria-label="Închide fără să salvezi">${ic("close")}</button>
+   <span class="ttl">${S.id?"Editează cântecul":"Cântec nou"}</span><button class="btn text sl" type="submit" form="f">Salvează</button></div></header>
+  <main class="page"><form class="form" id="f">
+  <div><label class="tf"><textarea id="tx" spellcheck="false" placeholder=" ">${esc(s.body)}</textarea><span>Text și acorduri</span></label>
+   <p class="hint">Lipește tot cântecul, cu titlul și artistul sus dacă le ai. Acordurile pot fi pe rândul de deasupra versului sau între paranteze: [Am]Pe-un [C]picior de plai.</p></div>
+  <div class="acts"><button class="btn tonal sl" type="button" data-extract>${ic("auto_fix_high")}Completează din text</button>
+   <label class="btn outlined sl">${ic("upload_file")}Încarcă fișier<input class="file" type="file" id="file" accept=".txt,.cho,.chopro,.crd,text/plain"></label></div>
   <p class="auto" id="auto" role="status"></p>
-  <div class="row2 ta"><label>Titlu<input id="ti" required value="${esc(s.title)}"></label><button type="button" class="swap" data-swap aria-label="Inversează titlul cu artistul" title="Inversează titlu ⇄ artist">⇄</button><label>Artist<input id="ar" value="${esc(s.artist)}"></label></div>
-  <div class="row3"><label>Categorie<input id="ca" list="cl" placeholder="ex. Munte" value="${esc(s.category)}"${caAuto}><datalist id="cl">${cats().map(c=>`<option value="${esc(c)}">`).join("")}</datalist></label>
-  <label>Capodastru<input id="cp" inputmode="numeric" placeholder="ex. 2" value="${esc(s.capo||"")}"></label>
-  <label>Tonalitate<input id="ky" placeholder="ex. Am" value="${esc(s.key||"")}"></label></div>
-  <label>Text și acorduri<textarea id="tx" spellcheck="false" placeholder="Lipește textul. Acordurile pot fi pe rândul de deasupra versului:
-
-Am           C
-Pe-un picior de plai
-
-sau în paranteze: [Am]Pe-un [C]picior de plai">${esc(s.body)}</textarea>
-  <span class="hint">Lipește tot cântecul, cu titlu și artist sus dacă le ai: completez singur câmpurile de mai sus. Recunosc acordurile scrise deasupra versurilor și formatul ChordPro; rânduri ca „Refren:” devin titluri de secțiune.</span></label>
-  <div><b>Previzualizare</b><div class="prev lyr" id="pv" style="--fs:17px"></div></div>
-  <div class="actions"><button class="btn primary" type="submit">Salvează</button><button class="btn" type="button" data-extract>Completează din text</button><button class="btn" type="button" data-go="${S.id?"song":"list"}" ${S.id?`data-id="${esc(S.id)}"`:""}>Renunță</button>
-  ${S.id?`<button class="btn ghost" type="button" data-del="${esc(S.id)}" style="color:var(--fire);margin-left:auto">Șterge</button>`:""}</div>
+  <div class="r2">${tf("ti","Titlu",s.title," required")}<button type="button" class="ib sl" data-swap aria-label="Inversează titlul cu artistul">${ic("swap_horiz")}</button>${tf("ar","Artist",s.artist)}</div>
+  <div class="r3">${tf("ca","Categorie",s.category,` list="cl"${caAuto}`)}${tf("cp","Capodastru",s.capo,' inputmode="numeric"')}${tf("ky","Ton",s.key)}</div>
+  <datalist id="cl">${cats().map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
+  <section class="card"><h3>Previzualizare</h3><div class="lyr" id="pv" style="--fs:17px;margin-top:8px"></div></section>
+  ${S.id?`<div><button class="btn danger sl" type="button" data-del="${esc(S.id)}">${ic("delete")}Șterge cântecul</button></div>`:""}
   </form></main>`;
 }
-function preview(){const t=$("#tx"),p=$("#pv");if(!t||!p)return;const cp=toChordPro(t.value);p.innerHTML=parseSong(cp).slice(0,24).map(b=>b.type==="gap"?`<div class="gap"></div>`:b.type==="label"?`<div class="lbl">${esc(b.text)}</div>`:lineHTML(b)).join("")||`<span class="hint">Aici vezi cum arată.</span>`}
+function preview(){const t=$("#tx"),p=$("#pv");if(!t||!p)return;p.innerHTML=blocksHTML(parseSong(toChordPro(t.value)).slice(0,24))||`<p class="hint" style="margin:0">Aici vezi cum arată cântecul cu acorduri.</p>`}
 
 /* ---- derulare automată (acumulator pentru viteze mici) ---- */
 let raf=0,last=0,acc=0,lock=null;
 function step(ts){if(!S.playing)return;const dt=last?Math.min(ts-last,100):16;last=ts;acc+=S.speed*dt/1000*1.6;
   if(acc>=1){const px=Math.floor(acc);acc-=px;window.scrollBy(0,px);
-    const se=document.scrollingElement;if(se.scrollTop+innerHeight>=se.scrollHeight-2){stopScroll();render();return}}
+    const se=document.scrollingElement;if(se.scrollTop+innerHeight>=se.scrollHeight-2){stopScroll();updBar();return}}
   raf=requestAnimationFrame(step)}
 async function startScroll(){S.playing=true;last=0;acc=0;raf=requestAnimationFrame(step);try{lock=await navigator.wakeLock?.request("screen")}catch(e){}}
 function stopScroll(){S.playing=false;cancelAnimationFrame(raf);try{lock?.release()}catch(e){}lock=null}
+function togglePlay(){S.playing?stopScroll():startScroll();updBar()}
+function updBar(){const b=$("[data-play]");if(b){b.innerHTML=ic(S.playing?"pause":"play_arrow",1);b.setAttribute("aria-label",S.playing?"Oprește derularea":"Pornește derularea")}}
 
 /* ---- completare automată după paste ---- */
 function autoFill(clean,fallbackTitle){
   const tx=$("#tx");if(!tx)return;const m=extractMeta(tx.value),got=[];
   if(!m.title&&fallbackTitle)m.title=fallbackTitle;
-  const put=(id,v,lab)=>{const el=$(id);if(!v||!el)return;if(!el.value.trim()||el.dataset.auto===el.value){el.value=v;el.dataset.auto=v;el.classList.add("filled");got.push(lab)}};
-  put("#ti",m.title,m.guessTitle?"titlul (după primul vers)":"titlul");put("#ar",m.artist,"artistul");put("#ca",m.category,"categoria");put("#cp",m.capo,"capodastrul");put("#ky",m.key,"tonalitatea");
+  const put=(id,v,lab)=>{const el=$(id);if(!v||!el)return;if(!el.value.trim()||el.dataset.auto===el.value){el.value=v;el.dataset.auto=v;el.parentNode.classList.add("filled");got.push(lab)}};
+  put("#ti",m.title,m.guessTitle?"titlul (după primul vers)":"titlul");put("#ar",m.artist,"artistul");put("#ca",m.category,"categoria");put("#cp",m.capo,"capodastrul");put("#ky",m.key,"tonul");
   if(clean&&m.body!==tx.value)tx.value=m.body;
-  $("#auto").textContent=got.length?"Am completat "+got.join(", ")+". Verifică-le.":"Nu am găsit titlu sau alte detalii în text.";
+  $("#auto").textContent=got.length?"Am completat "+got.join(", ")+". Verifică-le.":"N-am găsit titlu sau alte detalii în text.";
   preview();
 }
 document.addEventListener("paste",e=>{if(e.target.id==="tx")setTimeout(()=>autoFill(true),0)});
+
 /* ---- randare și evenimente ---- */
 function render(){
-  const a=$("#app");
   if(S.view==="form"&&$("#f"))return; // nu rescriem formularul cât scrii
-  a.innerHTML=S.view==="song"?songView():S.view==="form"?formView():listView();
+  $("#app").innerHTML=S.view==="song"?songView():S.view==="form"?formView():listView();
   if(S.view==="form")preview();
+  onScroll();
 }
+function onScroll(){const t=$(".tab");if(!t)return;const y=scrollY>8;t.classList.toggle("scrolled",y);
+  const bt=$("#bar-ttl");if(bt){const h=$(".sheet h1");bt.textContent=h&&h.getBoundingClientRect().bottom<64?h.textContent:""}
+  else if(S.view==="list"){const tt=$(".tab .ttl");if(tt)tt.textContent=scrollY>48?"Cântece de Chitară":""}}
+addEventListener("scroll",onScroll,{passive:true});
 document.addEventListener("input",e=>{
   if(e.target.id==="q"){S.q=e.target.value;const pos=e.target.selectionStart;render();const q=$("#q");q.focus();q.setSelectionRange(pos,pos)}
   if(e.target.id==="tx")preview();
-  if(["ti","ar","ca","cp","ky"].includes(e.target.id)){e.target.classList.remove("filled");delete e.target.dataset.auto}
+  if(["ti","ar","ca","cp","ky"].includes(e.target.id)){e.target.parentNode.classList.remove("filled");delete e.target.dataset.auto}
 });
 document.addEventListener("change",async e=>{
   if(e.target.id!=="file")return;const f=e.target.files[0];if(!f)return;
@@ -420,39 +507,39 @@ document.addEventListener("change",async e=>{
 });
 document.addEventListener("submit",async e=>{
   if(e.target.id!=="f")return;e.preventDefault();
-  const body=toChordPro($("#tx").value);
-  const old=S.songs.find(x=>x.id===S.id);
+  const body=toChordPro($("#tx").value),old=S.songs.find(x=>x.id===S.id);
   const song={id:S.id||("s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),title:$("#ti").value.trim()||"Fără titlu",artist:$("#ar").value.trim(),category:$("#ca").value.trim()||"Altele",capo:$("#cp").value.trim(),key:$("#ky").value.trim(),body,created:old?.created||new Date().toISOString(),updated:new Date().toISOString()};
-  const btn=e.target.querySelector("[type=submit]");btn.disabled=true;btn.textContent="Se salvează…";
-  try{await store.save(song);S.view="song";S.id=song.id;$("#app").innerHTML="";render();window.scrollTo(0,0);toast("Salvat")}
+  const btn=document.querySelector("[form=f]");btn.disabled=true;btn.textContent="Se salvează…";
+  try{await store.save(song);S.view="song";S.id=song.id;$("#app").innerHTML="";render();window.scrollTo(0,0);toast("Cântec salvat")}
   catch(err){btn.disabled=false;btn.textContent="Salvează";
-    toast(err?.code==="bad_key"?"N-am salvat: lipsește codul grupului.":navigator.onLine===false?"Ești offline. Salvează când ai semnal.":"Nu s-a salvat. Încearcă din nou.")}
+    toast(err?.code==="bad_key"?"Nu s-a salvat: lipsește codul grupului.":navigator.onLine===false?"Ești offline. Salvează când ai semnal.":"Nu s-a salvat. Încearcă din nou.")}
 });
 document.addEventListener("click",e=>{
+  if(!e.target.closest(".menu,[data-more]"))closeMenu();
   const t=e.target.closest("button,[data-open]");
-  if(!t){if(S.view==="song"&&e.target.closest("#sheet")){S.playing?stopScroll():startScroll();updBar()}return}
+  if(!t){if(S.view==="song"&&e.target.closest("#sheet"))togglePlay();return}
   const d=t.dataset;
-  if(d.go){if(d.go==="add"){S.view="form";S.id=null;$("#app").innerHTML="";render();window.scrollTo(0,0)}else go(d.go,d.id)}
+  if(d.go)go(d.go,d.id);
+  else if("add" in d)openForm(null);
   else if(d.open)go("song",d.open);
   else if(d.cat){S.cat=d.cat;render()}
-  else if("sync" in d){sync().then(()=>toast(S.stale?"Fără conexiune":"Listă actualizată"))}
+  else if("sync" in d)sync().then(()=>toast(S.stale?"Fără conexiune":"Listă actualizată"));
   else if("swap" in d){const ti=$("#ti"),ar=$("#ar"),v=ti.value;ti.value=ar.value;ar.value=v;delete ti.dataset.auto;delete ar.dataset.auto}
   else if("extract" in d)autoFill(true);
-  else if(d.fav){S.favs=S.favs.includes(d.fav)?S.favs.filter(x=>x!==d.fav):[...S.favs,d.fav];LS.set("favs",S.favs);render()}
-  else if(d.edit){stopScroll();S.tr=0;S.view="form";S.id=d.edit;$("#app").innerHTML="";render();window.scrollTo(0,0)}
-  else if(d.del){const id=d.del;ask("Ștergi cântecul pentru toată lumea?",async()=>{try{await store.remove(id);go("list")}catch(err){toast(err?.code==="bad_key"?"N-am șters: lipsește codul grupului.":"Nu s-a putut șterge.")}})}
-  else if("play" in d){S.playing?stopScroll():startScroll();updBar()}
+  else if(d.fav){S.favs=S.favs.includes(d.fav)?S.favs.filter(x=>x!==d.fav):[...S.favs,d.fav];LS.set("favs",S.favs);keep()}
+  else if("more" in d){if($(".menu"))closeMenu();else openMenu(t,[["text_increase","Text mai mare","data-fs=1"],["text_decrease","Text mai mic","data-fs=-1"],["edit","Editează","data-edit"]])}
+  else if("edit" in d)openForm(S.id);
+  else if(d.del){const id=d.del;ask("Ștergi cântecul?","Dispare pentru toți cei care folosesc cântecarul.","Șterge",async()=>{try{await store.remove(id);go("list");toast("Cântec șters")}catch(err){toast(err?.code==="bad_key"?"Nu s-a șters: lipsește codul grupului.":"Nu s-a putut șterge.")}})}
+  else if("play" in d)togglePlay();
   else if(d.sp){S.speed=Math.max(1,Math.min(99,S.speed+(+d.sp)*(S.speed>=10?2:1)));LS.set("spd",S.speed);$("#spv").textContent=S.speed}
   else if(d.tr){S.tr=(S.tr+(+d.tr)+18)%12-6;keep()}
   else if(d.fs){S.fs=Math.max(13,Math.min(34,S.fs+(+d.fs)*2));LS.set("fs",S.fs);const l=$(".lyr");if(l)l.style.setProperty("--fs",S.fs+"px")}
 });
-function updBar(){const b=$("[data-play]");if(b)b.textContent=S.playing?"❚❚ Pauză":"▶ Derulează"}
 function keep(){const y=scrollY,p=S.playing;render();window.scrollTo(0,y);if(p)updBar()}
-document.addEventListener("keydown",e=>{if(S.view!=="song"||e.target.matches("input,textarea"))return;if(e.key===" "){e.preventDefault();S.playing?stopScroll():startScroll();updBar()}});
-render();
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();if(S.view!=="song"||e.target.matches("input,textarea"))return;if(e.key===" "){e.preventDefault();togglePlay()}});
 boot();
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&S.view!=="form")sync()});
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")&&!window.claude)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script>
 </body>
