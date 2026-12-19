@@ -354,7 +354,7 @@ async function syncSheet(){
   if(syncing)return;syncing=true;
   try{const r=await fetch(`https://docs.google.com/spreadsheets/d/${encodeURIComponent(SHEET)}/gviz/tq?tqx=out:csv&headers=1&sheet=Cantece&t=${Date.now()}`);
     if(!r.ok)throw 0;const rows=parseCSV(await r.text());const head=(rows.shift()||[]).map(x=>x.trim());
-    const remote=rows.map(r=>Object.fromEntries(head.map((k,i)=>[k,r[i]||""]))).filter(x=>x.id&&x.title).map(x=>({...x,ro:true}));
+    const remote=rows.map(r=>Object.fromEntries(head.map((k,i)=>[k,r[i]||""]))).filter(x=>x.id&&x.title).map(x=>({...x,body:toChordPro(x.body),ro:true})); // în tabel acordurile stau pe rândul de deasupra
     LS.set("remote",remote);merge();S.shared=true;S.stale=false}
   catch(e){S.stale=true}
   finally{syncing=false;S.loaded=true;render()}
