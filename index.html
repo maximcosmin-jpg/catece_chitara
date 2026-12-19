@@ -12,6 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
+<meta name="app-version" content="2026-12-19.3">
 <title>Cântece de Chitară</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap" rel="stylesheet">
@@ -138,7 +139,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .card h3{font-size:14px;font-weight:500;color:var(--on-surface-variant);margin:0 0 4px}
 .file{position:absolute;width:1px;height:1px;opacity:0}
 /* snackbar, dialog */
-.snack{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;min-width:min(344px,calc(100vw - 32px));max-width:calc(100vw - 32px);padding:14px 16px;border-radius:4px;background:var(--inverse-surface);color:var(--inverse-on-surface);font-size:14px;box-shadow:var(--elev3);animation:up .2s ease-out}
+.snack button{margin-left:auto;color:var(--inverse-primary,#A3D1B6);font-weight:600;font-size:14px;padding:6px 8px;border-radius:4px}
+.snack{display:flex;align-items:center;gap:12px;position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;min-width:min(344px,calc(100vw - 32px));max-width:calc(100vw - 32px);padding:14px 16px;border-radius:4px;background:var(--inverse-surface);color:var(--inverse-on-surface);font-size:14px;box-shadow:var(--elev3);animation:up .2s ease-out}
 @keyframes up{from{transform:translate(-50%,12px);opacity:0}}
 .scrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.32);display:grid;place-items:center;padding:24px}
 .dlg{width:min(312px,100%);background:var(--sc-high);border-radius:28px;padding:24px;display:grid;gap:16px}
@@ -486,7 +488,20 @@ function boot(){
 }
 
 /* ---- componente: snackbar, dialog, meniu ---- */
-function toast(msg){document.querySelector(".snack")?.remove();const d=document.createElement("div");d.className="snack";d.setAttribute("role","status");d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),3000)}
+function toast(msg,action,fn){document.querySelector(".snack")?.remove();const d=document.createElement("div");d.className="snack";d.setAttribute("role","status");
+  const s=document.createElement("span");s.textContent=msg;d.appendChild(s);
+  if(action){const b=document.createElement("button");b.textContent=action;b.onclick=()=>{d.remove();fn()};d.appendChild(b)}
+  document.body.appendChild(d);if(!action)setTimeout(()=>d.remove(),3000)}
+/* versiune nouă a aplicației: compar versiunea de pe internet cu cea deschisă */
+const APP_VER=document.querySelector('meta[name="app-version"]')?.content||"";
+let verShown=false;
+async function checkUpdate(){
+  if(!location.protocol.startsWith("http")||window.claude)return false;
+  try{navigator.serviceWorker?.getRegistration().then(r=>r?.update()).catch(()=>{});
+    const t=await (await fetch("index.html?v="+Date.now(),{cache:"no-store"})).text();
+    const v=(t.match(/name="app-version" content="([^"]+)"/)||[])[1];
+    if(v&&APP_VER&&v!==APP_VER){if(!verShown){verShown=true;toast("Versiune nouă a aplicației","Reîncarcă",()=>location.reload())}return true}}catch(e){}
+  return false}
 function dialog(html,onReady){const d=document.createElement("div");d.className="scrim";d.innerHTML=`<div class="dlg" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(d);onReady(d,()=>d.remove())}
 function ask(title,msg,okLabel,ok){dialog(`<h2>${esc(title)}</h2><p>${esc(msg)}</p><div class="acts"><button class="btn text sl" data-a="n">Renunță</button><button class="btn text sl" data-a="y">${esc(okLabel)}</button></div>`,(d,close)=>{
   d.onclick=e=>{const a=e.target.closest("[data-a]")?.dataset.a;if(a||e.target===d){close();if(a==="y")ok()}};d.querySelector("[data-a=n]").focus()})}
@@ -520,7 +535,7 @@ function listView(){
   const empty=!S.loaded?`<div class="empty"><p>Se încarcă cântecele…</p></div>`
     :!items.length?(n?`<div class="empty"><p>Niciun cântec nu se potrivește.</p></div>`
     :`<div class="empty">${ic("queue_music")}<p>Încă nu ai niciun cântec.</p><button class="btn filled sl" data-add>${ic("add")}Adaugă primul cântec</button></div>`):"";
-  return `<header class="tab"><div class="row"><span class="ttl"></span><button class="ib sl" data-add aria-label="Adaugă un cântec">${ic("add")}</button>${API||SHEET?`<button class="ib sl" data-sync aria-label="Reîncarcă lista">${ic("refresh")}</button>`:""}</div></header>
+  return `<header class="tab"><div class="row"><span class="ttl"></span><button class="ib sl" data-add aria-label="Adaugă un cântec">${ic("add")}</button>${API||SHEET?`<button class="ib sl" data-sync aria-label="Actualizează cântecele și aplicația">${ic("refresh")}</button>`:""}</div></header>
   <main class="page"><h1 class="large">Cântece de Chitară</h1>
   <label class="search">${ic("search")}<input id="q" type="search" placeholder="Caută titlu, artist sau vers" value="${esc(S.q)}" aria-label="Caută"></label>
   <div class="chips" role="group" aria-label="Categorii">${chips}</div>
@@ -694,7 +709,7 @@ document.addEventListener("click",e=>{
   else if(d.root){S.root=d.root;keep()}
   else if(d.vi){stepVariant(d.vi);keep()}
   else if(d.cat){S.cat=d.cat;render()}
-  else if("sync" in d)sync().then(()=>toast(S.stale?"Fără conexiune":"Listă actualizată"));
+  else if("sync" in d){verShown=false;Promise.all([sync(),checkUpdate()]).then(([,upd])=>{if(!upd)toast(S.stale?"Fără conexiune":"Cântecele și aplicația sunt la zi")})}
   else if("swap" in d){const ti=$("#ti"),ar=$("#ar"),v=ti.value;ti.value=ar.value;ar.value=v;delete ti.dataset.auto;delete ar.dataset.auto}
   else if("extract" in d)autoFill(true);
   else if(d.fav){S.favs=S.favs.includes(d.fav)?S.favs.filter(x=>x!==d.fav):[...S.favs,d.fav];LS.set("favs",S.favs);keep()}
@@ -709,7 +724,8 @@ document.addEventListener("click",e=>{
 function keep(){const y=scrollY,p=S.playing;render();window.scrollTo(0,y);if(p)updBar()}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeMenu();closeChordSheet()}if(S.view!=="song"||e.target.matches("input,textarea"))return;if(e.key===" "){e.preventDefault();togglePlay()}});
 boot();
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&S.view!=="form")sync()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&S.view!=="form"){sync();checkUpdate()}});
+setTimeout(checkUpdate,2500);
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")&&!window.claude)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script>
