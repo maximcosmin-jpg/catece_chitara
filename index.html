@@ -15,7 +15,7 @@
 <title>Cântece de Chitară</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=add,arrow_back,auto_fix_high,celebration,check,close,cloud_off,delete,edit,electric_bolt,favorite,landscape,more_vert,music_note,pause,play_arrow,queue_music,refresh,remove,search,swap_horiz,text_decrease,text_increase,upload_file&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=add,arrow_back,auto_fix_high,celebration,check,chevron_left,chevron_right,close,cloud_off,delete,edit,electric_bolt,favorite,graphic_eq,grid_on,landscape,library_music,more_vert,music_note,pause,play_arrow,queue_music,refresh,remove,search,swap_horiz,text_decrease,text_increase,upload_file&display=block" rel="stylesheet">
 <style>
 /* Material 3, schemă tonală din verdele de brad #2E6B4F.
    Roboto Flex pentru tot; acordurile în primary, bold.
@@ -147,11 +147,110 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .dlg .acts{justify-content:flex-end}
 @media(max-width:600px){.r3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.r3 .tf:first-child{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* bară de navigare */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--sc);padding:12px 8px calc(16px + env(safe-area-inset-bottom))}
+.nav .row{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.nv{display:grid;justify-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--on-surface-variant)}
+.nv .pill{width:64px;height:32px;border-radius:16px;display:grid;place-items:center}
+.nv[aria-current=page]{color:var(--on-surface)}
+.nv[aria-current=page] .pill{background:var(--secondary-container);color:var(--on-secondary-container)}
+.has-nav .list{padding-bottom:110px}.has-nav .snack{bottom:calc(100px + env(safe-area-inset-bottom))}
+/* acorduri */
+.sec{font-size:14px;font-weight:500;color:var(--on-surface-variant);margin:24px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding-bottom:120px}
+.grid.top{padding-bottom:0}
+.cc{background:var(--sc-low);border:1px solid var(--outline-variant);border-radius:16px;padding:12px 8px 8px;display:grid;justify-items:center;gap:4px}
+.cc h3{justify-self:start;margin:0 0 0 8px;font-size:20px;font-weight:600;color:var(--primary)}
+.dia{width:100%;max-width:150px;height:auto}
+.dia .fr{stroke:var(--outline-variant);stroke-width:1}.dia .st{stroke:var(--outline);stroke-width:1.2}
+.dia .nut{fill:var(--on-surface)}.dia .dot{fill:var(--on-surface)}.dia .fn{fill:var(--surface);font:600 11px "Roboto Flex",sans-serif}
+.dia .op{fill:none;stroke:var(--primary);stroke-width:1.6}.dia .mx{fill:var(--error);font:500 15px "Roboto Flex",sans-serif}.dia .bf{fill:var(--on-surface-variant);font:500 11px "Roboto Flex",sans-serif}
+.pager{display:flex;align-items:center;gap:2px;font-size:12px;color:var(--on-surface-variant)}
+.pager .ib{width:36px;height:36px}.pager .ib .ms{font-size:20px}
+.nodia{font-size:13px;color:var(--on-surface-variant);padding:40px 8px;text-align:center}
+.sg .c[data-chord]{cursor:pointer;border-radius:4px}.sg .c[data-chord]:hover{background:var(--sc-high)}
+/* panou de jos */
+.bs-scrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.32)}
+.bs{position:fixed;left:0;right:0;bottom:0;z-index:31;max-width:640px;margin:0 auto;background:var(--sc-low);border-radius:28px 28px 0 0;padding:8px 16px calc(24px + env(safe-area-inset-bottom));animation:bsup .22s ease-out}
+@keyframes bsup{from{transform:translateY(40px);opacity:0}}
+.bs .handle{width:32px;height:4px;border-radius:2px;background:var(--outline);opacity:.4;margin:8px auto 12px}
+.bs .bsrow{display:flex;gap:16px;align-items:flex-start}
+.bs .cc{flex:none;width:180px;background:var(--surface)}
+.bs .others{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.bs .others .chip[aria-pressed=true]{padding-left:16px}
+@media(max-width:420px){.bs .bsrow{flex-direction:column;align-items:center}.bs .others{justify-content:center}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script src="config.js"></script>
+<script id="chords">
+/* Diagrame de acorduri: poziții deschise + barré în formă de Mi și de La, pentru orice tonică.
+   frets: corzile 6 → 1 (-1 = nu se cântă, 0 = liberă); fingers: degetul pe fiecare coardă (0 = niciunul). */
+const CH_NOTES={C:0,D:2,E:4,F:5,G:7,A:9,B:11,H:11};
+function chRoot(r){let n=CH_NOTES[r[0]];if(n===undefined)return -1;if(r[1]==="#")n++;else if(r[1]==="b")n--;return (n+12)%12}
+function chQuality(q){
+  q=(q||"").replace(/^min(?!or)/,"m").replace(/^M7|^Maj7|^maj7|^Δ7?/,"maj7").replace(/^°/,"dim");
+  if(/^m7b5|^ø/.test(q))return "m7b5";
+  if(/^maj7/.test(q))return "maj7";
+  if(/^m7/.test(q))return "m7";
+  if(/^m(?!aj)/.test(q))return "m";
+  if(/^dim/.test(q))return "dim";
+  if(/^sus2/.test(q))return "sus2";
+  if(/^sus/.test(q))return "sus4";
+  if(/^7/.test(q))return "7";
+  if(/^(6|9|add9|5)?$/.test(q))return "";
+  return "";
+}
+function chParse(name){const m=String(name).match(/^([A-H][#b]?)([^/]*)(?:\/([A-H][#b]?))?$/);if(!m)return null;
+  return {root:chRoot(m[1]),rootName:m[1],q:chQuality(m[2]),raw:m[2],bass:m[3]||""}}
+// forme (corzile 6→1): offset față de fret-ul tonicii; null = coarda nu se cântă
+const CH_E={"":[[0,2,2,1,0,0],[1,3,4,2,1,1]],m:[[0,2,2,0,0,0],[1,3,4,1,1,1]],"7":[[0,2,0,1,0,0],[1,3,1,2,1,1]],m7:[[0,2,0,0,0,0],[1,3,1,1,1,1]],
+  maj7:[[0,2,1,1,0,0],[1,4,2,3,1,1]],sus4:[[0,2,2,2,0,0],[1,2,3,4,1,1]]};
+const CH_A={"":[[null,0,2,2,2,0],[0,1,2,3,4,1]],m:[[null,0,2,2,1,0],[0,1,3,4,2,1]],"7":[[null,0,2,0,2,0],[0,1,3,1,4,1]],m7:[[null,0,2,0,1,0],[0,1,3,1,2,1]],
+  maj7:[[null,0,2,1,2,0],[0,1,3,2,4,1]],sus2:[[null,0,2,2,0,0],[0,1,3,4,1,1]],sus4:[[null,0,2,2,3,0],[0,1,2,3,4,1]],
+  dim:[[null,0,1,2,1,null],[0,1,2,4,3,0]],m7b5:[[null,0,1,0,1,null],[0,1,3,2,4,0]]};
+// poziții deschise care nu ies din formele de mai sus (tonica: semiton)
+const CH_OPEN={
+  "0|":[[-1,3,2,0,1,0],[0,3,2,0,1,0]],"0|7":[[-1,3,2,3,1,0],[0,3,2,4,1,0]],"0|maj7":[[-1,3,2,0,0,0],[0,3,2,0,0,0]],
+  "2|":[[-1,-1,0,2,3,2],[0,0,0,1,3,2]],"2|m":[[-1,-1,0,2,3,1],[0,0,0,2,3,1]],"2|7":[[-1,-1,0,2,1,2],[0,0,0,2,1,3]],
+  "2|m7":[[-1,-1,0,2,1,1],[0,0,0,2,1,1]],"2|maj7":[[-1,-1,0,2,2,2],[0,0,0,1,2,3]],"2|sus2":[[-1,-1,0,2,3,0],[0,0,0,1,3,0]],"2|sus4":[[-1,-1,0,2,3,3],[0,0,0,1,3,4]],
+  "7|":[[3,2,0,0,0,3],[2,1,0,0,0,3]],"7|7":[[3,2,0,0,0,1],[3,2,0,0,0,1]],"7|maj7":[[3,2,0,0,0,2],[3,2,0,0,0,1]],
+  "11|7":[[-1,2,1,2,0,2],[0,2,1,3,0,4]]};
+function chShape(shape,base){const [off,fin]=shape;return {frets:off.map(o=>o===null?-1:o+base),fingers:fin.map((f,i)=>off[i]===null?0:(base===0?Math.max(0,f-1):f))}}
+function chVariants(name){
+  const p=chParse(name);if(!p||p.root<0)return [];
+  const out=[],seen=new Set(),add=v=>{const k=v.frets.join(",");if(!seen.has(k)){seen.add(k);out.push(v)}};
+  const open=CH_OPEN[p.root+"|"+p.q];if(open)add({frets:open[0],fingers:open[1]});
+  const fe=(p.root-4+12)%12,fa=(p.root-9+12)%12;
+  const cands=[];
+  if(CH_E[p.q])cands.push(chShape(CH_E[p.q],fe));
+  if(CH_A[p.q])cands.push(chShape(CH_A[p.q],fa));
+  cands.sort((a,b)=>Math.max(...a.frets)-Math.max(...b.frets)).forEach(add);
+  return out.slice(0,3);
+}
+// SVG: 6 corzi, 5 taste; bara, x/o, numerele degetelor, tasta de pornire
+function chSVG(v){
+  const W=150,H=176,L=26,T=34,sx=20,fy=26,played=v.frets.filter(f=>f>0);
+  const max=played.length?Math.max(...played):0,min=played.length?Math.min(...played):0;
+  const base=max<=4?1:min;const y=f=>T+(f-base+.5)*fy,x=s=>L+s*sx;let g="";
+  for(let i=0;i<=5;i++)g+=`<line x1="${L}" y1="${T+i*fy}" x2="${L+5*sx}" y2="${T+i*fy}" class="fr"/>`;
+  for(let s=0;s<6;s++)g+=`<line x1="${x(s)}" y1="${T}" x2="${x(s)}" y2="${T+5*fy}" class="st"/>`;
+  if(base===1)g+=`<rect x="${L-1}" y="${T-4}" width="${5*sx+2}" height="5" class="nut"/>`;else g+=`<text x="${L-8}" y="${y(base)+4}" class="bf" text-anchor="end">${base}</text>`;
+  // bara: degetul 1 pe aceeași tastă, pe mai multe corzi consecutive
+  const bf=v.frets.filter((f,i)=>v.fingers[i]===1&&f>0);let barre=null;
+  if(bf.length>1){const f=Math.min(...bf);const idx=v.frets.map((x,i)=>x===f&&v.fingers[i]===1?i:-1).filter(i=>i>=0);if(idx.length>1)barre={f,a:idx[0],b:idx[idx.length-1]}}
+  if(barre)g+=`<rect x="${x(barre.a)-8}" y="${y(barre.f)-8}" width="${x(barre.b)-x(barre.a)+16}" height="16" rx="8" class="dot"/><text x="${x(barre.a)}" y="${y(barre.f)+4}" class="fn" text-anchor="middle">1</text>`;
+  v.frets.forEach((f,s)=>{
+    if(f<0)g+=`<text x="${x(s)}" y="${T-10}" class="mx" text-anchor="middle">×</text>`;
+    else if(f===0)g+=`<circle cx="${x(s)}" cy="${T-14}" r="4.5" class="op"/>`;
+    else if(!(barre&&f===barre.f&&v.fingers[s]===1)){g+=`<circle cx="${x(s)}" cy="${y(f)}" r="8" class="dot"/>`;if(v.fingers[s])g+=`<text x="${x(s)}" y="${y(f)+4}" class="fn" text-anchor="middle">${v.fingers[s]}</text>`}
+  });
+  return `<svg class="dia" viewBox="0 0 ${W} ${H}" role="img" aria-label="Diagramă acord">${g}</svg>`;
+}
+
+
+</script>
 <script id="core">
 /* ---- nucleu: acorduri, parsare, transpunere (testabil separat) ---- */
 const CHORD_RE=/^\(?[A-H][#b]?(?:m(?!aj)|min|maj|M|dim|aug|sus|add)?\d{0,2}(?:(?:sus|add|maj)\d{1,2}|[#b]\d{1,2})*(?:\/[A-H][#b]?)?\)?$/;
@@ -402,7 +501,7 @@ function openMenu(btn,items){closeMenu();const m=document.createElement("div");m
 
 const cats=()=>[...new Set([...CATS,...S.songs.map(s=>s.category).filter(Boolean)])];
 const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-function go(view,id){stopScroll();closeMenu();S.view=view;S.id=id??null;S.tr=0;render();window.scrollTo(0,0)}
+function go(view,id){stopScroll();closeMenu();closeChordSheet();S.view=view;S.id=id??null;S.tr=0;render();window.scrollTo(0,0)}
 function openForm(id){stopScroll();closeMenu();S.tr=0;S.view="form";S.id=id;$("#app").innerHTML="";render();window.scrollTo(0,0)}
 
 /* ---- lista ---- */
@@ -421,13 +520,54 @@ function listView(){
   const empty=!S.loaded?`<div class="empty"><p>Se încarcă cântecele…</p></div>`
     :!items.length?(n?`<div class="empty"><p>Niciun cântec nu se potrivește.</p></div>`
     :`<div class="empty">${ic("queue_music")}<p>Încă nu ai niciun cântec.</p><button class="btn filled sl" data-add>${ic("add")}Adaugă primul cântec</button></div>`):"";
-  return `<header class="tab"><div class="row"><span class="ttl"></span>${API||SHEET?`<button class="ib sl" data-sync aria-label="Reîncarcă lista">${ic("refresh")}</button>`:""}</div></header>
+  return `<header class="tab"><div class="row"><span class="ttl"></span><button class="ib sl" data-add aria-label="Adaugă un cântec">${ic("add")}</button>${API||SHEET?`<button class="ib sl" data-sync aria-label="Reîncarcă lista">${ic("refresh")}</button>`:""}</div></header>
   <main class="page"><h1 class="large">Cântece de Chitară</h1>
   <label class="search">${ic("search")}<input id="q" type="search" placeholder="Caută titlu, artist sau vers" value="${esc(S.q)}" aria-label="Caută"></label>
   <div class="chips" role="group" aria-label="Categorii">${chips}</div>
-  ${status}${empty}<ul class="list">${rows}</ul></main>
-  ${n?`<button class="fab sl" data-add>${ic("add")}Adaugă</button>`:""}`;
+  ${status}${empty}<ul class="list">${rows}</ul></main>${navHTML()}`;
 }
+
+/* ---- navigare jos ---- */
+function navHTML(){const it=(v,icon,label)=>`<button class="nv" data-nav="${v}" ${S.view===v?'aria-current="page"':""}><span class="pill sl">${ic(icon,S.view===v)}</span>${label}</button>`;
+  return `<nav class="nav" aria-label="Secțiuni"><div class="row">${it("list","library_music","Cântece")}${it("chords","grid_on","Acorduri")}${it("tuner","graphic_eq","Acordor")}</div></nav>`}
+
+/* ---- acorduri ---- */
+const ROOTS=["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"],QUALS=["","m","7","m7","maj7","sus2","sus4","dim"];
+const VI={}; // varianta afișată pentru fiecare acord
+function songChords(body){const m=toChordPro(body||"").match(/\[([^\]]+)\]/g)||[];return [...new Set(m.map(x=>x.slice(1,-1)).filter(isChord))]}
+function chordCard(name){const vs=chVariants(name),i=Math.min(VI[name]||0,Math.max(vs.length-1,0));
+  return `<div class="cc"><h3>${esc(name)}</h3>${vs.length?chSVG(vs[i]):`<p class="nodia">Nu am încă diagramă pentru acest acord.</p>`}
+  ${vs.length>1?`<div class="pager"><button class="ib sl" data-vi="${esc(name)}|-1" aria-label="Varianta anterioară">${ic("chevron_left")}</button>${i+1} / ${vs.length}<button class="ib sl" data-vi="${esc(name)}|1" aria-label="Varianta următoare">${ic("chevron_right")}</button></div>`:""}</div>`}
+function chordsView(){
+  const freq={};S.songs.forEach(s=>songChords(s.body).forEach(c=>{const k=c.replace(/\/.*/,"");freq[k]=(freq[k]||0)+1}));
+  const mine=Object.keys(freq).sort((a,b)=>freq[b]-freq[a]).slice(0,24);
+  const q=(S.cq||"").trim().replace(/^h/i,"B").replace(/^[a-h]/,x=>x.toUpperCase());
+  const found=q&&isChord(q)?`<p class="sec">Rezultat</p><div class="grid top">${chordCard(q)}</div>`:q?`<p class="hint">Scrie un acord, de exemplu Am, F#m, Bb7 sau Dsus4.</p>`:"";
+  const root=S.root||"C";
+  return `<header class="tab"><div class="row"><span class="ttl"></span></div></header>
+  <main class="page"><h1 class="large">Acorduri</h1>
+  <label class="search">${ic("search")}<input id="cq" type="search" placeholder="Caută un acord, ex. F#m" value="${esc(S.cq||"")}" aria-label="Caută un acord" autocapitalize="off" autocomplete="off"></label>
+  ${found}
+  ${mine.length&&!q?`<p class="sec">Din cântecele tale</p><div class="grid top">${mine.map(chordCard).join("")}</div>`:""}
+  ${q?"":`<p class="sec">Toate acordurile</p><div class="chips" role="group" aria-label="Tonica" style="padding-top:0">${ROOTS.map(r=>`<button class="chip sl" aria-pressed="${r===root}" data-root="${r}">${r}</button>`).join("")}</div>
+  <div class="grid">${QUALS.map(x=>chordCard(root+x)).join("")}</div>`}
+  </main>${navHTML()}`;
+}
+function tunerView(){
+  return `<header class="tab"><div class="row"><span class="ttl"></span></div></header><main class="page"><h1 class="large">Acordor</h1>
+  <div class="empty">${ic("graphic_eq")}<p>Acordorul de chitară vine în curând: aplicația va asculta coarda prin microfon și îți va arăta dacă e prea sus sau prea jos.</p></div></main>${navHTML()}`}
+function openChordSheet(name,list){
+  closeChordSheet();const d=document.createElement("div");d.id="bs";
+  const draw=n=>{d.querySelector(".slot").innerHTML=chordCard(n);d.querySelectorAll(".others .chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.pick===n))};
+  d.innerHTML=`<div class="bs-scrim" data-bsclose></div><div class="bs" role="dialog" aria-modal="true" aria-label="Diagrama acordului"><div class="handle"></div>
+   <div class="bsrow"><div class="slot"></div>${list.length>1?`<div class="others">${list.map(c=>`<button class="chip sl" data-pick="${esc(c)}">${esc(c)}</button>`).join("")}</div>`:""}</div></div>`;
+  document.body.appendChild(d);draw(name);d.dataset.cur=name;
+  d.onclick=e=>{const pk=e.target.closest("[data-pick]");if(pk){d.dataset.cur=pk.dataset.pick;draw(pk.dataset.pick)}
+    const v=e.target.closest("[data-vi]");if(v){e.stopPropagation();stepVariant(v.dataset.vi);draw(d.dataset.cur)}
+    if(e.target.closest("[data-bsclose]"))closeChordSheet()};
+}
+function closeChordSheet(){document.getElementById("bs")?.remove()}
+function stepVariant(arg){const i=arg.lastIndexOf("|"),name=arg.slice(0,i),dl=+arg.slice(i+1),n=chVariants(name).length||1;VI[name]=((VI[name]||0)+dl+n)%n}
 
 /* ---- cântecul ---- */
 function lineHTML(b){
@@ -436,7 +576,7 @@ function lineHTML(b){
   for(const s of b.segs){
     const words=s.t.match(/\S*\s*/g).filter(Boolean);
     if(!words.length)words.push(" ");
-    words.forEach((w,i)=>{const c=i===0&&s.c?transpose(s.c,S.tr):"";h+=`<span class="sg"><span class="c${s.g?" g":""}">${c?esc(c):"&nbsp;"}</span>${esc(w)}</span>`});
+    words.forEach((w,i)=>{const c=i===0&&s.c?transpose(s.c,S.tr):"";h+=`<span class="sg"><span class="c${s.g?" g":""}"${c?` data-chord="${esc(c)}"`:""}>${c?esc(c):"&nbsp;"}</span>${esc(w)}</span>`});
   }
   return `<div class="ln">${h}</div>`;
 }
@@ -511,7 +651,8 @@ document.addEventListener("paste",e=>{if(e.target.id==="tx")setTimeout(()=>autoF
 /* ---- randare și evenimente ---- */
 function render(){
   if(S.view==="form"&&$("#f"))return; // nu rescriem formularul cât scrii
-  $("#app").innerHTML=S.view==="song"?songView():S.view==="form"?formView():listView();
+  $("#app").innerHTML=S.view==="song"?songView():S.view==="form"?formView():S.view==="chords"?chordsView():S.view==="tuner"?tunerView():listView();
+  document.body.classList.toggle("has-nav",["list","chords","tuner"].includes(S.view));
   if(S.view==="form")preview();
   onScroll();
 }
@@ -522,6 +663,7 @@ addEventListener("scroll",onScroll,{passive:true});
 document.addEventListener("input",e=>{
   if(e.target.id==="q"){S.q=e.target.value;const pos=e.target.selectionStart;render();const q=$("#q");q.focus();q.setSelectionRange(pos,pos)}
   if(e.target.id==="tx")preview();
+  if(e.target.id==="cq"){S.cq=e.target.value;const pos=e.target.selectionStart;render();const q=$("#cq");q.focus();q.setSelectionRange(pos,pos)}
   if(["ti","ar","ca","cp","ky"].includes(e.target.id)){e.target.parentNode.classList.remove("filled");delete e.target.dataset.auto}
 });
 document.addEventListener("change",async e=>{
@@ -540,11 +682,17 @@ document.addEventListener("submit",async e=>{
 document.addEventListener("click",e=>{
   if(!e.target.closest(".menu,[data-more]"))closeMenu();
   const t=e.target.closest("button,[data-open]");
+  if(e.target.closest("#bs"))return;
+  const chEl=e.target.closest("[data-chord]");
+  if(chEl&&S.view==="song"){const s=S.songs.find(x=>x.id===S.id);openChordSheet(chEl.dataset.chord,songChords(s?.body).map(c=>transpose(c,S.tr)));return}
   if(!t){if(S.view==="song"&&e.target.closest("#sheet"))togglePlay();return}
   const d=t.dataset;
   if(d.go)go(d.go,d.id);
   else if("add" in d)openForm(null);
   else if(d.open)go("song",d.open);
+  else if(d.nav){if(S.view!==d.nav)go(d.nav)}
+  else if(d.root){S.root=d.root;keep()}
+  else if(d.vi){stepVariant(d.vi);keep()}
   else if(d.cat){S.cat=d.cat;render()}
   else if("sync" in d)sync().then(()=>toast(S.stale?"Fără conexiune":"Listă actualizată"));
   else if("swap" in d){const ti=$("#ti"),ar=$("#ar"),v=ti.value;ti.value=ar.value;ar.value=v;delete ti.dataset.auto;delete ar.dataset.auto}
@@ -559,7 +707,7 @@ document.addEventListener("click",e=>{
   else if(d.fs){S.fs=Math.max(13,Math.min(34,S.fs+(+d.fs)*2));LS.set("fs",S.fs);const l=$(".lyr");if(l)l.style.setProperty("--fs",S.fs+"px")}
 });
 function keep(){const y=scrollY,p=S.playing;render();window.scrollTo(0,y);if(p)updBar()}
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();if(S.view!=="song"||e.target.matches("input,textarea"))return;if(e.key===" "){e.preventDefault();togglePlay()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeMenu();closeChordSheet()}if(S.view!=="song"||e.target.matches("input,textarea"))return;if(e.key===" "){e.preventDefault();togglePlay()}});
 boot();
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&S.view!=="form")sync()});
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")&&!window.claude)navigator.serviceWorker.register("sw.js").catch(()=>{});

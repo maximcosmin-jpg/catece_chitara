@@ -1,6 +1,6 @@
 // Cântece de Chitară: aplicația merge și fără semnal. Fișierele aplicației se țin în cache;
 // cântecele le ține aplicația însăși pe telefon.
-const CACHE = "cantece-v5";
+const CACHE = "cantece-v6";
 const SHELL = ["./", "index.html", "config.js", "manifest.webmanifest", "icons/icon-192.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
