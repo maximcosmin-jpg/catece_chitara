@@ -318,6 +318,7 @@ const catIcon=c=>CAT_ICON[c]||["queue_music",2];
 const LS={get(k,d){try{const v=localStorage.getItem("cantece:"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("cantece:"+k,JSON.stringify(v))}catch(e){}}};
 const S={songs:[],loaded:false,shared:false,view:"list",id:null,q:"",cat:"Toate",favs:LS.get("favs",[]),fs:LS.get("fs",19),speed:LS.get("spd",5),tr:0,playing:false,stale:false};
 const API=(window.CANTECE&&window.CANTECE.api)||"";
+const SHEET=!API&&(window.CANTECE&&window.CANTECE.sheet)||""; // tabel Google citit direct (doar citire)
 let col=null; // baza de date a paginii, când aplicația rulează în Claude
 
 /* ---- stocare: tabelul Google (Apps Script), baza de date din Claude, sau doar telefonul ---- */
@@ -331,16 +332,35 @@ const store={
   async save(song){
     if(col)await col.doc(song.id).set(song);
     else if(API)await withKey(()=>call("save",{song}));
+    if(SHEET){song.local=true;const L=LS.get("local",[]).filter(x=>x.id!==song.id);L.push(song);LS.set("local",L);merge();return}
     const i=S.songs.findIndex(x=>x.id===song.id);if(i>=0)S.songs[i]=song;else S.songs.push(song);cache();
   },
   async remove(id){
     if(col)await col.doc(id).delete();
     else if(API)await withKey(()=>call("delete",{id}));
+    if(SHEET){LS.set("local",LS.get("local",[]).filter(x=>x.id!==id));merge();return}
     S.songs=S.songs.filter(x=>x.id!==id);cache();
   }
 };
 let syncing=false;
+/* tabelul Google publicat: CSV citit fără cont și fără script */
+function parseCSV(t){const rows=[];let row=[],f="",q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===","){row.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;row.push(f);rows.push(row);row=[];f=""}else f+=c}
+  if(f||row.length){row.push(f);rows.push(row)}return rows}
+function merge(){S.songs=[...LS.get("remote",[]),...LS.get("local",[])]}
+async function syncSheet(){
+  if(syncing)return;syncing=true;
+  try{const r=await fetch(`https://docs.google.com/spreadsheets/d/${encodeURIComponent(SHEET)}/gviz/tq?tqx=out:csv&headers=1&sheet=Cantece&t=${Date.now()}`);
+    if(!r.ok)throw 0;const rows=parseCSV(await r.text());const head=(rows.shift()||[]).map(x=>x.trim());
+    const remote=rows.map(r=>Object.fromEntries(head.map((k,i)=>[k,r[i]||""]))).filter(x=>x.id&&x.title).map(x=>({...x,ro:true}));
+    LS.set("remote",remote);merge();S.shared=true;S.stale=false}
+  catch(e){S.stale=true}
+  finally{syncing=false;S.loaded=true;render()}
+}
 async function sync(){
+  if(SHEET)return syncSheet();
   if(!API||syncing)return;syncing=true;
   try{const r=await fetch(API+"?action=list",{cache:"no-store"});const j=await r.json();
     if(Array.isArray(j.songs)){S.songs=j.songs.filter(x=>x.id);cache();S.shared=true;S.stale=false}}
@@ -358,7 +378,8 @@ function useClaudeDb(){
 }
 function boot(){
   S.songs=LS.get("songs",[]);
-  if(API){S.loaded=S.songs.length>0;render();sync()}
+  if(SHEET){merge();S.loaded=S.songs.length>0;render();syncSheet()}
+  else if(API){S.loaded=S.songs.length>0;render();sync()}
   else if(window.claude?.use){S.loaded=S.songs.length>0;render();useClaudeDb()}
   else{S.loaded=true;render()}
 }
@@ -389,16 +410,16 @@ function listView(){
     .sort((a,b)=>a.title.localeCompare(b.title,"ro"));
   const chip=(c,icon)=>{const on=S.cat===c;return `<button class="chip sl" aria-pressed="${on}" data-cat="${esc(c)}">${on?ic("check"):icon?ic(icon):""}${esc(c)}</button>`};
   const chips=[chip("Toate"),chip("Favorite","favorite"),...cats().map(c=>chip(c))].join("");
-  const rows=items.map(s=>{const[icn,tone]=catIcon(s.category);const sub=[s.artist||"Artist necunoscut",s.key&&("ton "+s.key),s.capo&&("capo "+s.capo)].filter(Boolean).map(esc).join(", ");
+  const rows=items.map(s=>{const[icn,tone]=catIcon(s.category);const sub=[s.local&&"pe telefon",s.artist||"Artist necunoscut",s.key&&("ton "+s.key),s.capo&&("capo "+s.capo)].filter(Boolean).map(esc).join(", ");
     return `<li><button class="li sl" data-open="${esc(s.id)}"><span class="av c${tone}">${ic(icn)}</span><span class="tx"><span class="h">${esc(s.title)}</span><span class="s">${sub}</span></span>${S.favs.includes(s.id)?`<span class="fv">${ic("favorite",1)}</span>`:""}</button></li>`}).join("");
   const n=S.songs.length;
   let status="";
-  if(!API&&!S.shared&&S.loaded)status=`<p class="banner">${ic("cloud_off")}<span>Cântecele se salvează doar pe acest dispozitiv. Leagă aplicația de tabelul Google ca să le vadă și prietenii.</span></p>`;
+  if(!API&&!SHEET&&!S.shared&&S.loaded)status=`<p class="banner">${ic("cloud_off")}<span>Cântecele se salvează doar pe acest dispozitiv. Leagă aplicația de tabelul Google ca să le vadă și prietenii.</span></p>`;
   else if(S.stale)status=`<p class="banner">${ic("cloud_off")}<span>Fără conexiune. Vezi cântecele salvate pe telefon; adăugarea merge când ai semnal.</span></p>`;
   const empty=!S.loaded?`<div class="empty"><p>Se încarcă cântecele…</p></div>`
     :!items.length?(n?`<div class="empty"><p>Niciun cântec nu se potrivește.</p></div>`
     :`<div class="empty">${ic("queue_music")}<p>Încă nu ai niciun cântec.</p><button class="btn filled sl" data-add>${ic("add")}Adaugă primul cântec</button></div>`):"";
-  return `<header class="tab"><div class="row"><span class="ttl"></span>${API?`<button class="ib sl" data-sync aria-label="Reîncarcă lista">${ic("refresh")}</button>`:""}</div></header>
+  return `<header class="tab"><div class="row"><span class="ttl"></span>${API||SHEET?`<button class="ib sl" data-sync aria-label="Reîncarcă lista">${ic("refresh")}</button>`:""}</div></header>
   <main class="page"><h1 class="large">Cântece de Chitară</h1>
   <label class="search">${ic("search")}<input id="q" type="search" placeholder="Caută titlu, artist sau vers" value="${esc(S.q)}" aria-label="Caută"></label>
   <div class="chips" role="group" aria-label="Categorii">${chips}</div>
@@ -430,7 +451,7 @@ function songView(){
    <button class="ib sl" data-more aria-label="Mai multe opțiuni" aria-haspopup="menu">${ic("more_vert")}</button></div></header>
   <main class="page sheet" id="sheet"><h1>${esc(s.title)}</h1>${s.artist?`<p class="by">${esc(s.artist)}</p>`:""}
   <div class="meta">${chips}</div>
-  ${hasChords(s.body)?"":`<p class="banner">${ic("edit")}<span>Cântecul nu are încă acorduri. Le poți adăuga din meniul ⋮ → Editează.</span></p>`}
+  ${hasChords(s.body)?"":`<p class="banner">${ic("edit")}<span>Cântecul nu are încă acorduri.</span></p>`}
   ${/class="c g"/.test(body)?`<p class="hint">Acordurile estompate sunt repetate de la strofa cu aceeași formă.</p>`:""}
   <div class="lyr" style="--fs:${S.fs}px">${body}</div></main>
   <nav class="bab" aria-label="Control"><div class="row">
@@ -527,7 +548,7 @@ document.addEventListener("click",e=>{
   else if("swap" in d){const ti=$("#ti"),ar=$("#ar"),v=ti.value;ti.value=ar.value;ar.value=v;delete ti.dataset.auto;delete ar.dataset.auto}
   else if("extract" in d)autoFill(true);
   else if(d.fav){S.favs=S.favs.includes(d.fav)?S.favs.filter(x=>x!==d.fav):[...S.favs,d.fav];LS.set("favs",S.favs);keep()}
-  else if("more" in d){if($(".menu"))closeMenu();else openMenu(t,[["text_increase","Text mai mare","data-fs=1"],["text_decrease","Text mai mic","data-fs=-1"],["edit","Editează","data-edit"]])}
+  else if("more" in d){if($(".menu"))closeMenu();else openMenu(t,[["text_increase","Text mai mare","data-fs=1"],["text_decrease","Text mai mic","data-fs=-1"],...(S.songs.find(x=>x.id===S.id)?.ro?[]:[["edit","Editează","data-edit"]])])}
   else if("edit" in d)openForm(S.id);
   else if(d.del){const id=d.del;ask("Ștergi cântecul?","Dispare pentru toți cei care folosesc cântecarul.","Șterge",async()=>{try{await store.remove(id);go("list");toast("Cântec șters")}catch(err){toast(err?.code==="bad_key"?"Nu s-a șters: lipsește codul grupului.":"Nu s-a putut șterge.")}})}
   else if("play" in d)togglePlay();
