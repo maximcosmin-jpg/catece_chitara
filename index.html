@@ -186,7 +186,9 @@ function toChordPro(text){
     if(lp&&lp[3].trim()&&!/\[/.test(lp[2])){out.push(lp[2].replace(/[:.)]\s*$/,"").trim());l=L[i]=" ".repeat(lp[1].length+lp[2].length)+lp[3]}
     if(isChordLine(l)){
       const ch=[...l.matchAll(/\S+/g)].filter(m=>isChord(m[0])).map(m=>({c:m[0].replace(/[()]/g,""),p:m.index}));
-      const nx=L[i+1];
+      let nx=L[i+1];
+      const np=nx!==undefined&&nx.match(LABEL_PREFIX);
+      if(np&&np[3].trim()&&!/\[/.test(np[2])){out.push(np[2].replace(/[:.)]\s*$/,"").trim());nx=" ".repeat(np[1].length+np[2].length)+np[3]}
       if(nx!==undefined&&nx.trim()&&!isChordLine(nx)&&!LABEL_RE.test(nx)&&!/^\s*\{/.test(nx)){
         let s=nx;const maxP=ch[ch.length-1].p;if(s.length<maxP)s=s.padEnd(maxP," ");
         const lead=Math.min(ch[0].p,(s.match(/^ */)[0]).length);
@@ -236,8 +238,8 @@ function fillRepeats(blocks){
   const tpls=st.filter(s=>s.lines.length&&s.lines.some(l=>l.chords));
   for(const s of st){
     if(!s.lines.length||s.lines.some(l=>l.chords))continue;
-    const n=s.lines.length;
-    const t=tpls.find(x=>x.chorus===s.chorus&&x.lines.length===n)||tpls.find(x=>x.lines.length===n)||tpls.find(x=>x.chorus===s.chorus);
+    const n=s.lines.length,before=tpls.filter(x=>st.indexOf(x)<st.indexOf(s)); // doar strofe-model de mai sus
+    const t=before.find(x=>x.chorus===s.chorus&&x.lines.length===n)||before.find(x=>x.lines.length===n)||before.find(x=>x.chorus===s.chorus&&n%x.lines.length===0);
     if(!t)continue;
     s.lines.forEach((ln,i)=>{const src=t.lines[i%t.lines.length];if(src.chords)mapChords(src,ln)});
   }
