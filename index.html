@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#183a2c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cântece de Chitară">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>Cântece de Chitară</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cald, de seară la foc, dar limpede ca o unealtă.
+   IDEA: caietul de cântece cu acorduri scrise deasupra silabelor.
+   PICTURE: lista de cântece și ecranul de cântat sunt imaginea; un brâu de munți brad-verde în antet.
+   COLOUR and TYPE: verde de brad, alb, flacără #e2502b pentru acorduri; Archivo + Atkinson Hyperlegible.
+   LAYOUT: o coloană calmă, max 900px; bară de control fixă jos în modul de cântat. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1a15);--ink:light-dark(#14231c,#e9efe9);--soft:light-dark(#5b6b62,#9fb2a7);
+--pine:#183a2c;--pine2:#24523f;--line:light-dark(#dde5df,#24352d);--card:light-dark(#f3f7f4,#15251e);
+--fire:light-dark(#d9461f,#ff7a4d);--on:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:900px;margin:0 auto;padding:0 max(4vw,16px)}
+header.top{background:var(--pine);color:var(--on);position:relative;overflow:hidden}
+header.top .wrap{padding-top:calc(28px + env(safe-area-inset-top));padding-bottom:64px;display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+header.top h1{font-size:clamp(32px,6vw,48px);font-weight:800}
+header.top p{margin:6px 0 0;color:#cfe0d6}
+header.top svg{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:56px}
+.btn{min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.btn.primary{background:var(--fire);border-color:var(--fire);color:#fff}
+.btn.ghost{background:transparent}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.chip:focus-visible,.song:focus-visible{outline:3px solid var(--fire);outline-offset:2px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 12px}
+.tools input{flex:1 1 240px;min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;font-weight:700;font-size:15px}
+.chip[aria-pressed=true]{background:var(--pine2);border-color:var(--pine2);color:#fff}
+.list{list-style:none;margin:0 0 48px;padding:0;border-top:1px solid var(--line)}
+.song{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line);cursor:pointer;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-top:0}
+.song b{font-family:Archivo,sans-serif;font-size:19px}
+.song small{color:var(--soft);font-size:15px}
+.tag{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--card);color:var(--soft);white-space:nowrap}
+.fav{color:var(--fire)}
+.empty{padding:40px 0;color:var(--soft)}
+.note{font-size:14px;color:var(--soft);margin:0 0 12px}
+/* modul de cântat */
+.sheet{padding-top:24px;padding-bottom:160px}
+header.top .btn{background:#24523f;border-color:#3c6b57;color:#fff}header.top .btn.primary{background:var(--fire);border-color:var(--fire)}
+.sheet h2{font-size:clamp(28px,5vw,40px)}
+.sheet .by{color:var(--soft);margin:6px 0 22px}
+.lyr{font-size:var(--fs,19px)}
+.ln{margin:0 0 .25em;line-height:1.25}
+.ln.plain{margin-bottom:.35em}
+.sg{display:inline-block;vertical-align:bottom;white-space:pre}
+.sg .c{display:block;color:var(--fire);font-weight:700;font-family:Archivo,sans-serif;font-size:.85em;min-height:1.2em;padding-right:.35em}
+.sg .c.g{opacity:.55;font-style:italic}
+.lbl{font-family:Archivo,sans-serif;font-weight:700;color:var(--soft);margin:1.1em 0 .3em;font-size:.8em;letter-spacing:.02em}
+.gap{height:.9em}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--pine);color:#fff;padding:10px max(3vw,10px) calc(10px + env(safe-area-inset-bottom));z-index:5}
+.bar .wrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;padding:0}
+.bar button{min-height:44px;min-width:44px;border-radius:10px;border:1px solid #3c6b57;background:#24523f;color:#fff;font-weight:700;padding:6px 12px}
+.bar button.go{background:var(--fire);border-color:var(--fire);min-width:110px}
+.bar .val{min-width:3.2em;text-align:center;font-variant-numeric:tabular-nums}
+.bar .grp{display:flex;align-items:center;gap:4px}
+.bar label{font-size:13px;color:#cfe0d6;margin-right:2px}
+/* formular */
+.form{padding-top:24px;padding-bottom:64px;display:grid;gap:14px;max-width:720px}
+.form label{display:grid;gap:6px;font-weight:700}
+.form input,.form select,.form textarea{min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px;font-weight:400}
+.form textarea{min-height:300px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;line-height:1.45;white-space:pre;overflow-x:auto}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.row2.ta{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end}
+.row3{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:12px}
+.swap{min-height:44px;min-width:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:18px}
+.auto{margin:0;font-size:14px;color:var(--fire);font-weight:700;min-height:0}.auto:empty{display:none}
+.form input.filled{border-color:var(--fire);box-shadow:0 0 0 1px var(--fire) inset}
+.hint{font-size:14px;color:var(--soft);font-weight:400}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.prev{border:1px dashed var(--line);border-radius:12px;padding:12px 16px}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;z-index:10;padding:16px}
+.dlg>div{background:var(--bg);border-radius:16px;padding:22px;max-width:380px;display:grid;gap:14px}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:20;font-size:15px}
+@media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}.row2.ta{grid-template-columns:minmax(0,1fr) auto}.row2.ta label:last-child{grid-column:1/-1}.row3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row3 label:first-child{grid-column:1/-1}.bar label{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="config.js"></script>
+
+<script id="core">
+/* ---- nucleu: acorduri, parsare, transpunere (testabil separat) ---- */
+const CHORD_RE=/^\(?[A-H][#b]?(?:m(?!aj)|min|maj|M|dim|aug|sus|add)?\d{0,2}(?:(?:sus|add|maj)\d{1,2}|[#b]\d{1,2})*(?:\/[A-H][#b]?)?\)?$/;
+const FILLER_RE=/^(?:\||\/|-+|x\d+|\(x\d+\)|\d+x|\.+|%)$/i;
+const LABEL_RE=/^\s*(?:refren|ref\.?|r|strofa|strofă|str\.?|vers|intro|outro|bridge|punte|solo|final|chorus|verse|pre-?refren|coda|interludiu)\b[^\n]{0,20}:?\s*$/i;
+const LABEL_PREFIX=/^(\s*)((?:refren|ref|r|strofa|strofă|str|vers|intro|outro|bridge|punte|solo|final|chorus|verse|coda)\s*\d*\s*[:.)]\s*)(.*)$/i;
+const AMBIG=new Set(["A","B","C","D","E","F","G","H","Am"]);
+function isChord(t){return CHORD_RE.test(t)}
+/* acorduri scrise în mijlocul unui vers (ex. „Aaaa  Em  nanana”) devin acorduri; „Am”/„A”/„E” doar dacă stau izolate */
+function inlineChords(line){
+  return line.split(/(\[[^\]]*\])/).map((part,pi)=>{
+    if(pi%2)return part;
+    let res="",last=0;
+    for(const m of part.matchAll(/\S+/g)){
+      const tok=m[0],s=m.index,e=s+tok.length,bare=tok.replace(/[()]/g,"");
+      if(!isChord(tok))continue;
+      const before=part.slice(0,s),after=part.slice(e);
+      const iso=(s===0||/\s{2,}$/.test(before))&&(e===part.length||/^\s{2,}/.test(after));
+      if(AMBIG.has(bare)&&!iso)continue;
+      res+=part.slice(last,s)+"["+bare+"]";last=e+(after.match(/^\s*/)[0].length);
+    }
+    return res+part.slice(last);
+  }).join("");
+}
+function isChordLine(l){const t=l.trim().split(/\s+/).filter(Boolean);if(!t.length)return false;let n=0;for(const x of t){if(isChord(x))n++;else if(!FILLER_RE.test(x))return false}return n>0}
+/* transformă orice text (acorduri deasupra / ChordPro / text simplu) în ChordPro */
+function toChordPro(text){
+  const L=text.replace(/\r\n?/g,"\n").replace(/\t/g,"    ").split("\n"),out=[];
+  for(let i=0;i<L.length;i++){
+    let l=L[i];
+    const lp=l.match(LABEL_PREFIX);
+    if(lp&&lp[3].trim()&&!/\[/.test(lp[2])){out.push(lp[2].replace(/[:.)]\s*$/,"").trim());l=L[i]=" ".repeat(lp[1].length+lp[2].length)+lp[3]}
+    if(isChordLine(l)){
+      const ch=[...l.matchAll(/\S+/g)].filter(m=>isChord(m[0])).map(m=>({c:m[0].replace(/[()]/g,""),p:m.index}));
+      const nx=L[i+1];
+      if(nx!==undefined&&nx.trim()&&!isChordLine(nx)&&!LABEL_RE.test(nx)&&!/^\s*\{/.test(nx)){
+        let s=nx;const maxP=ch[ch.length-1].p;if(s.length<maxP)s=s.padEnd(maxP," ");
+        const lead=Math.min(ch[0].p,(s.match(/^ */)[0]).length);
+        for(let k=ch.length-1;k>=0;k--){const p=ch[k].p;s=s.slice(0,p)+"["+ch[k].c+"]"+s.slice(p)}
+        out.push(s.slice(lead).replace(/\s+$/,""));i++;
+      }else out.push(ch.map(x=>"["+x.c+"]").join(" "));
+    }else out.push(/^\s*\{/.test(l)||LABEL_RE.test(l)?l.replace(/\s+$/,""):inlineChords(l.replace(/\s+$/,"")));
+  }
+  return out.join("\n").replace(/\n{3,}/g,"\n\n").trim();
+}
+function hasChords(cp){return /\[[^\]]+\]/.test(cp.split("\n").filter(l=>!LABEL_RE.test(l)).join("\n").replace(/\[([^\]]+)\]/g,(m,c)=>isChord(c)?m:""))}
+function readMeta(cp){const m={};cp.replace(/^\s*\{\s*(t|title|a|artist|st|subtitle)\s*:\s*([^}]*)\}/gim,(_,k,v)=>{k=k.toLowerCase();if(k[0]==="t")m.title=v.trim();else m.artist=v.trim()});return m}
+/* blocuri pentru afișare */
+function parseSong(cp){
+  const blocks=[];
+  for(const raw of cp.split("\n")){
+    const l=raw.replace(/\s+$/,"");
+    const d=l.match(/^\s*\{\s*([a-z_]+)\s*(?::\s*([^}]*))?\}\s*$/i);
+    if(d){const k=d[1].toLowerCase(),v=(d[2]||"").trim();
+      if(k==="c"||k==="comment"||k==="ci"||k==="cb")blocks.push({type:"label",text:v});
+      else if(k==="soc"||k==="start_of_chorus")blocks.push({type:"label",text:v||"Refren"});
+      else if(k==="sov"||k==="start_of_verse")blocks.push({type:"label",text:v||"Strofă"});
+      continue}
+    if(!l.trim()){blocks.push({type:"gap"});continue}
+    const lb=l.match(/^\s*\[([^\]]+)\]\s*$/);
+    if(lb&&!isChord(lb[1])){blocks.push({type:"label",text:lb[1]});continue}
+    if(LABEL_RE.test(l)&&!/\[/.test(l)){blocks.push({type:"label",text:l.trim().replace(/:$/,"")});continue}
+    const parts=l.trimStart().split(/\[([^\]]*)\]/),segs=[];
+    if(parts[0])segs.push({c:"",t:parts[0]});
+    for(let k=1;k<parts.length;k+=2)segs.push({c:parts[k],t:parts[k+1]||""});
+    blocks.push({type:"line",segs,chords:segs.some(s=>s.c)});
+  }
+  while(blocks.length&&blocks[0].type==="gap")blocks.shift();
+  return fillRepeats(blocks);
+}
+/* strofele fără acorduri primesc acordurile strofei-model (aceeași formă), afișate mai estompat */
+const CHORUS_RE=/^(refren|ref|r|chorus)\b/i;
+function fillRepeats(blocks){
+  const st=[];let cur=null,lab="";
+  for(const b of blocks){
+    if(b.type!=="line"){if(cur){st.push(cur);cur=null}if(b.type==="label")lab=b.text;continue}
+    const txt=b.segs.map(s=>s.t).join("").trim();
+    if(!cur)cur={chorus:CHORUS_RE.test(lab),lines:[]};
+    if(txt)cur.lines.push(b);
+  }
+  if(cur)st.push(cur);
+  const tpls=st.filter(s=>s.lines.length&&s.lines.some(l=>l.chords));
+  for(const s of st){
+    if(!s.lines.length||s.lines.some(l=>l.chords))continue;
+    const n=s.lines.length;
+    const t=tpls.find(x=>x.chorus===s.chorus&&x.lines.length===n)||tpls.find(x=>x.lines.length===n)||tpls.find(x=>x.chorus===s.chorus);
+    if(!t)continue;
+    s.lines.forEach((ln,i)=>{const src=t.lines[i%t.lines.length];if(src.chords)mapChords(src,ln)});
+  }
+  return blocks;
+}
+function mapChords(src,dst){
+  const full=src.segs.map(s=>s.t).join(""),marks=[];let off=0;
+  for(const s of src.segs){
+    if(s.c){const pre=full.slice(0,off),n=(pre.match(/\S+/g)||[]).length,mid=/\S$/.test(pre)&&/^\S/.test(full.slice(off));marks.push({w:mid?n-1:n,c:s.c})}
+    off+=s.t.length;
+  }
+  const words=dst.segs.map(s=>s.t).join("").trim().match(/\S+\s*/g)||[],segs=[];
+  words.forEach((w,j)=>{const cs=marks.filter(m=>m.w===j).map(m=>m.c);cs.slice(0,-1).forEach(c=>segs.push({c,t:"",g:1}));segs.push({c:cs.length?cs[cs.length-1]:"",t:w,g:cs.length?1:0})});
+  marks.filter(m=>m.w>=words.length).forEach(m=>segs.push({c:m.c,t:"",g:1}));
+  dst.segs=segs;dst.chords=true;dst.ghost=true;
+}
+const SH=["C","Db","D","Eb","E","F","F#","G","Ab","A","Bb","B"],FL=["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
+const IDX={C:0,"B#":0,D:2,E:4,Fb:4,F:5,"E#":5,G:7,A:9,B:11,H:11,Cb:11,Hb:10};
+function noteIdx(n){if(n in IDX&&n.length===1)return IDX[n];const b=IDX[n[0]];if(b===undefined)return -1;if(n.length===1)return b;if(n==="Hb")return 10;if(n in IDX)return IDX[n];return(b+(n[1]==="#"?1:-1)+12)%12}
+const SHM=["C","C#","D","Eb","E","F","F#","G","G#","A","Bb","B"];
+function trNote(n,s,flat,sharpish){const i=noteIdx(n);if(i<0)return n;const j=(i+s+120)%12;return(flat?FL:sharpish?SHM:SH)[j]}
+function transpose(ch,s){if(!s)return ch;const flat=/^[A-H]b/.test(ch);return ch.replace(/^([A-H][#b]?)([^/]*)(?:\/([A-H][#b]?))?$/,(m,r,q,b)=>trNote(r,s,flat,/^m(?!aj)/.test(q))+q+(b?"/"+trNote(b,s,flat,true):""))}
+
+/* ---- extragere automată: titlu, artist, capodastru, tonalitate, categorie ---- */
+const nrm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const ARTIST_CAT={Rock:["holograf","iris","compact","phoenix","celelalte cuvinte","cargo","vama","taxi","timpuri noi","directia 5","voltaj","bere gratis","sfinx","semnal m","byron","alternosfera","robin si piratii","ac/dc","metallica","queen","pink floyd","nirvana","led zeppelin","scorpions","guns n","deep purple","bon jovi","the beatles","rolling stones"],
+Folk:["alifantis","vintila","pittis","pasarea colibri","bertzi","baniciu","tudor gheorghe","socaciu","saftiuc","seicaru","olarasu","ivanitchi","ovidiu mihailescu","zoia alecu","minghiat","cenaclul","emeric imre","bodolan","nicu vladimir","bob dylan","simon & garfunkel","paul simon","leonard cohen","donovan","cat stevens"]};
+function roman(v){if(/^\d+$/.test(v))return v;const R={I:1,II:2,III:3,IV:4,V:5,VI:6,VII:7,VIII:8,IX:9,X:10};return String(R[v.toUpperCase()]||v)}
+function guessCat(artist,body){
+  const a=nrm(artist),t=nrm(body);
+  const count=ws=>ws.reduce((n,w)=>n+(t.match(new RegExp("\\b"+w,"g"))||[]).length,0);
+  if(count(["colind","craciun","betleem","florile dalbe","pruncul","nasterea","steaua sus"])>=2)return "Colinde";
+  const mt=count(["munte","munti","muntel","brad","culm","creast","cabana","poteca","rucsac","stanc","varf","poian","bucegi","carpati","codr","piscul","alpinist","stana"]);
+  if(mt>=3)return "Munte";
+  for(const[c,list]of Object.entries(ARTIST_CAT))if(list.some(x=>a.includes(x)))return c;
+  return mt>=2?"Munte":"";
+}
+function extractMeta(text){
+  const L=text.replace(/\r\n?/g,"\n").split("\n"),m={},drop=new Set();
+  L.forEach((l,i)=>{const d=l.match(/^\s*\{\s*([a-z_]+)\s*:\s*([^}]*)\}\s*$/i);if(!d)return;const k=d[1].toLowerCase(),v=d[2].trim();
+    if(k==="t"||k==="title"){m.title=v;drop.add(i)}else if(k==="a"||k==="artist"||k==="st"||k==="subtitle"){m.artist=m.artist||v;drop.add(i)}
+    else if(k==="capo"){m.capo=(v.match(/\d+/)||[v])[0];drop.add(i)}else if(k==="key"){m.key=v;drop.add(i)}});
+  let seen=0,r;
+  for(let i=0;i<L.length&&seen<8;i++){
+    if(drop.has(i))continue;const l=L[i].trim();if(!l)continue;
+    if(isChordLine(L[i])||LABEL_RE.test(l)||(/\[[^\]]+\]/.test(l)&&!/^\[[^\]]+\]$/.test(l)))break;
+    seen++;
+    if(l.length<80&&/https?:\/\/|www\.|ultimate-?guitar|^(acorduri|chords|tabs?|tablatur[aă])\b/i.test(l)){drop.add(i);continue}
+    if(r=l.match(/^(?:titlu|title|piesa|piesă|c[aâ]ntec(?:ul)?)\s*[:\-–]\s*(.+)$/i)){m.title=m.title||r[1].trim();drop.add(i);continue}
+    if(r=l.match(/^(?:artist|interpret|forma[tț]ia|band|grup(?:ul)?)\s*[:\-–]\s*(.+)$/i)){m.artist=m.artist||r[1].trim();drop.add(i);continue}
+    if(r=l.match(/^(?:versuri|muzic[aă](?: [sș]i versuri)?|text|lyrics|music)\s*[:\-–]\s*(.+)$/i)){m.artist=m.artist||r[1].trim();drop.add(i);continue}
+    if(r=l.match(/^(?:ton|tonalitate|tonalitatea|key|gama|gamă)\s*[:\-–]?\s*([A-H][#b]?m?)\b/i)){m.key=r[1];drop.add(i);continue}
+    if(l.length<40&&(r=l.match(/capo(?:dastru|dastrul)?\s*(?:pe|la|:|-|–)?\s*(?:fret(?:ul|a)?\s*|tasta\s*)?(\d{1,2}|[IVX]{1,4})\b/i))){m.capo=roman(r[1]);drop.add(i);continue}
+    if(!m.title&&seen<=2&&!/[,.;!?]$/.test(l)&&(r=l.match(/^(.{2,40}?)\s+[-–—]\s+(.{2,60})$/))){m.artist=m.artist||r[1].trim();m.title=r[2].trim();drop.add(i);continue}
+    if(!m.title&&seen===1&&l.length<=60&&!/[,;]$/.test(l)){
+      const nx=L[i+1]??"",nn=L.slice(i+1).find(x=>x.trim())||"";
+      if(!nx.trim()||isChordLine(nn)||/^\s*(capo|artist|interpret|versuri|muzic|ton|key|\{)/i.test(nn)||/\s[-–]\s/.test(nn)){m.title=l.replace(/^["„“']+|["”“']+$/g,"");drop.add(i);continue}
+    }
+    break;
+  }
+  m.body=L.filter((_,i)=>!drop.has(i)).join("\n").replace(/^\s*\n+/,"");
+  if(!m.title){const f=parseSong(toChordPro(m.body)).find(b=>b.type==="line"&&b.segs.map(s=>s.t).join("").trim());
+    if(f){m.title=f.segs.map(s=>s.t).join("").trim().replace(/[,.;:!?]+$/,"").slice(0,60);m.guessTitle=true}}
+  m.category=guessCat(m.artist,m.body);
+  return m;
+}
+if(typeof module!=="undefined")module.exports={isChord,isChordLine,toChordPro,parseSong,transpose,hasChords,readMeta,extractMeta,inlineChords};
+</script>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CATS=["Munte","Folk","Rock","Colinde","Altele"];
+const LS={get(k,d){try{const v=localStorage.getItem("cantece:"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("cantece:"+k,JSON.stringify(v))}catch(e){}}};
+const S={songs:[],loaded:false,shared:false,readOnly:false,view:"list",id:null,q:"",cat:"Toate",favs:LS.get("favs",[]),fs:LS.get("fs",19),speed:LS.get("spd",5),tr:0,playing:false,stale:false};
+const API=(window.CANTECE&&window.CANTECE.api)||"";
+
+/* ---- stocare: tabelul Google (prin Apps Script) + copie locală pentru offline ---- */
+async function call(action,payload){
+  const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,key:LS.get("key",""),...payload})});
+  const j=await r.json();if(j.error)throw{code:j.error};return j;
+}
+function cache(){LS.set("songs",S.songs)}
+const store={
+  async save(song){
+    if(API){let tries=0;for(;;){try{await call("save",{song});break}catch(e){if(e.code==="bad_key"&&tries++<2){const k=await askKey(tries>1);if(!k)throw e;LS.set("key",k)}else throw e}}}
+    const i=S.songs.findIndex(x=>x.id===song.id);if(i>=0)S.songs[i]=song;else S.songs.push(song);cache();
+  },
+  async remove(id){
+    if(API){let tries=0;for(;;){try{await call("delete",{id});break}catch(e){if(e.code==="bad_key"&&tries++<2){const k=await askKey(tries>1);if(!k)throw e;LS.set("key",k)}else throw e}}}
+    S.songs=S.songs.filter(x=>x.id!==id);cache();
+  }
+};
+let syncing=false;
+async function sync(){
+  if(!API||syncing)return;syncing=true;
+  try{const r=await fetch(API+"?action=list",{cache:"no-store"});const j=await r.json();
+    if(Array.isArray(j.songs)){S.songs=j.songs.filter(x=>x.id);cache();S.shared=true;S.stale=false}}
+  catch(e){S.stale=true}
+  finally{syncing=false;S.loaded=true;render()}
+}
+function boot(){S.songs=LS.get("songs",[]);S.loaded=!API||S.songs.length>0;render();sync()}
+function askKey(wrong){return new Promise(res=>{
+  const d=document.createElement("div");d.className="dlg";
+  d.innerHTML=`<form role="dialog" aria-modal="true"><p style="margin:0">${wrong?"Codul nu e bun. Încearcă din nou.":"Ca să adaugi sau să modifici cântece ai nevoie de codul grupului."}</p><input class="keyin" type="password" autocomplete="off" placeholder="Codul grupului" style="min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font-size:16px"><div class="actions"><button class="btn primary">Continuă</button><button class="btn" type="button" data-k="n">Renunță</button></div></form>`;
+  const done=v=>{d.remove();res(v)};
+  d.querySelector("form").onsubmit=e=>{e.preventDefault();done(d.querySelector("input").value.trim()||null)};
+  d.querySelector("[data-k=n]").onclick=()=>done(null);
+  document.body.appendChild(d);d.querySelector("input").focus();
+})}
+
+/* ---- utilitare UI ---- */
+function toast(msg){const d=document.createElement("div");d.className="toast";d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function ask(msg,ok){const d=document.createElement("div");d.className="dlg";d.innerHTML=`<div role="dialog" aria-modal="true"><p style="margin:0">${esc(msg)}</p><div class="actions"><button class="btn primary" data-a="y">Da, șterge</button><button class="btn" data-a="n">Renunță</button></div></div>`;
+  d.onclick=e=>{const a=e.target.dataset.a;if(a||e.target===d){d.remove();if(a==="y")ok()}};document.body.appendChild(d);d.querySelector("[data-a=n]").focus()}
+const cats=()=>[...new Set([...CATS,...S.songs.map(s=>s.category).filter(Boolean)])];
+const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+function go(view,id){stopScroll();S.view=view;S.id=id??null;S.tr=0;render();window.scrollTo(0,0)}
+
+/* ---- antet ---- */
+const peaks=`<svg viewBox="0 0 1200 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 56 L0 38 L90 14 L160 34 L250 4 L330 30 L420 16 L520 40 L610 10 L700 32 L790 18 L880 42 L980 8 L1070 30 L1140 20 L1200 34 L1200 56Z" fill="#24523f"/><path d="M0 56 L0 46 L120 30 L210 46 L300 26 L400 48 L500 32 L640 50 L760 30 L860 48 L960 34 L1080 50 L1200 40 L1200 56Z" fill="var(--bg)"/></svg>`;
+function header(sub){return `<header class="top"><div class="wrap"><div><h1>Cântece de Chitară</h1><p>${esc(sub)}</p></div>
+${S.view==="list"?`<div class="actions">${API?`<button class="btn" data-sync aria-label="Reîncarcă lista">↻</button>`:""}<button class="btn primary" data-go="add">+ Adaugă cântec</button></div>`:`<button class="btn" data-go="list">← Toate cântecele</button>`}</div>${peaks}</header>`}
+
+/* ---- lista ---- */
+function listView(){
+  const q=norm(S.q);
+  let items=S.songs.filter(s=>(S.cat==="Toate"||(S.cat==="★ Favorite"?S.favs.includes(s.id):s.category===S.cat))&&(!q||norm(s.title+" "+s.artist+" "+s.body).includes(q)));
+  items.sort((a,b)=>a.title.localeCompare(b.title,"ro"));
+  const chips=["Toate","★ Favorite",...cats()].map(c=>`<button class="chip" aria-pressed="${S.cat===c}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+  const rows=items.map(s=>`<li><button class="song" data-open="${esc(s.id)}"><span><b>${S.favs.includes(s.id)?'<span class="fav">★</span> ':""}${esc(s.title)}</b><br><small>${esc(s.artist||"Necunoscut")}</small></span><span class="tag">${esc(s.category||"Altele")}</span></button></li>`).join("");
+  const n=S.songs.length;
+  return header(n?`${n} ${n===1?"cântec":"cântece"} pentru foc de tabără`:"Cântecele tale, cu acorduri")+`<main class="wrap">
+  <div class="tools"><input id="q" type="search" placeholder="Caută titlu, artist sau un vers…" value="${esc(S.q)}" aria-label="Caută"></div>
+  <div class="chips" role="group" aria-label="Categorii">${chips}</div>
+  ${!S.loaded?`<p class="empty">Se încarcă cântecele…</p>`:""}
+  ${!API?`<p class="note">Aplicația nu e legată încă de tabelul Google: cântecele se salvează doar pe acest dispozitiv.</p>`:""}
+  ${API&&S.stale?`<p class="note">Fără conexiune: vezi cântecele salvate pe telefon. Adăugarea merge doar online.</p>`:""}
+  ${S.loaded&&!items.length?`<p class="empty">${n?"Niciun cântec nu se potrivește.":"Încă nu e niciun cântec. Apasă „Adaugă cântec” și lipește primul text."}</p>`:""}
+  <ul class="list">${rows}</ul></main>`;
+}
+
+/* ---- modul de cântat ---- */
+function lineHTML(b){
+  if(!b.chords)return `<div class="ln plain">${esc(b.segs.map(s=>s.t).join(""))}</div>`;
+  let h="";
+  for(const s of b.segs){
+    const words=s.t.match(/\S*\s*/g).filter(Boolean);
+    if(!words.length)words.push(" ");
+    words.forEach((w,i)=>{const c=i===0&&s.c?transpose(s.c,S.tr):"";h+=`<span class="sg"><span class="c${s.g?" g":""}">${c?esc(c):"&nbsp;"}</span>${esc(w)}</span>`});
+  }
+  return `<div class="ln">${h}</div>`;
+}
+function songView(){
+  const s=S.songs.find(x=>x.id===S.id);
+  if(!s)return header("")+`<main class="wrap"><p class="empty">Cântecul nu mai există.</p></main>`;
+  const body=parseSong(s.body).map(b=>b.type==="gap"?`<div class="gap"></div>`:b.type==="label"?`<div class="lbl">${esc(b.text)}</div>`:lineHTML(b)).join("");
+  const fav=S.favs.includes(s.id);
+  return `<header class="top"><div class="wrap" style="padding-bottom:56px"><button class="btn" data-go="list">← Toate cântecele</button>
+  <div class="actions"><button class="btn ghost" style="color:#fff" data-fav="${esc(s.id)}" aria-pressed="${fav}">${fav?"★ Favorit":"☆ Favorit"}</button>${S.readOnly?"":`<button class="btn ghost" style="color:#fff" data-edit="${esc(s.id)}">Editează</button>`}</div></div>${peaks}</header>
+  <main class="wrap sheet" id="sheet"><h2>${esc(s.title)}</h2><p class="by">${esc(s.artist||"")}${s.artist?" · ":""}${esc(s.category||"")}${s.capo?` · capodastru ${esc(s.capo)}`:""}${s.key?` · ton ${esc(transpose(s.key,S.tr))}`:""}</p>
+  ${hasChords(s.body)?"":`<p class="note">Cântecul nu are încă acorduri. Le poți adăuga din „Editează”.</p>`}
+  ${/class="c g"/.test(body)?`<p class="note">Acordurile estompate sunt repetate de la strofa-model.</p>`:""}
+  <div class="lyr" style="--fs:${S.fs}px">${body}</div></main>
+  <nav class="bar" aria-label="Control"><div class="wrap">
+   <button class="go" data-play>${S.playing?"❚❚ Pauză":"▶ Derulează"}</button>
+   <span class="grp"><label>Viteză</label><button data-sp="-1" aria-label="Mai încet">−</button><span class="val" id="spv">${S.speed}</span><button data-sp="1" aria-label="Mai repede">+</button></span>
+   <span class="grp"><label>Ton</label><button data-tr="-1" aria-label="Coboară un semiton">♭</button><span class="val">${S.tr>0?"+":""}${S.tr}</span><button data-tr="1" aria-label="Urcă un semiton">♯</button></span>
+   <span class="grp"><label>Text</label><button data-fs="-1" aria-label="Text mai mic">A−</button><button data-fs="1" aria-label="Text mai mare">A+</button></span>
+  </div></nav>`;
+}
+
+/* ---- adăugare / editare ---- */
+function formView(){
+  const s=S.songs.find(x=>x.id===S.id)||{title:"",artist:"",category:S.cat!=="Toate"&&S.cat!=="★ Favorite"?S.cat:"",body:"",capo:"",key:""};
+  const caAuto=S.id?"":` data-auto="${esc(s.category)}"`;
+  return header(S.id?"Editează cântecul":"Adaugă un cântec")+`<main class="wrap"><form class="form" id="f">
+  <label>Fișier text (opțional)<input type="file" id="file" accept=".txt,.cho,.chopro,.crd,text/plain"><span class="hint">Un .txt sau .cho; textul apare mai jos.</span></label>
+  <p class="auto" id="auto" role="status"></p>
+  <div class="row2 ta"><label>Titlu<input id="ti" required value="${esc(s.title)}"></label><button type="button" class="swap" data-swap aria-label="Inversează titlul cu artistul" title="Inversează titlu ⇄ artist">⇄</button><label>Artist<input id="ar" value="${esc(s.artist)}"></label></div>
+  <div class="row3"><label>Categorie<input id="ca" list="cl" placeholder="ex. Munte" value="${esc(s.category)}"${caAuto}><datalist id="cl">${cats().map(c=>`<option value="${esc(c)}">`).join("")}</datalist></label>
+  <label>Capodastru<input id="cp" inputmode="numeric" placeholder="ex. 2" value="${esc(s.capo||"")}"></label>
+  <label>Tonalitate<input id="ky" placeholder="ex. Am" value="${esc(s.key||"")}"></label></div>
+  <label>Text și acorduri<textarea id="tx" spellcheck="false" placeholder="Lipește textul. Acordurile pot fi pe rândul de deasupra versului:
+
+Am           C
+Pe-un picior de plai
+
+sau în paranteze: [Am]Pe-un [C]picior de plai">${esc(s.body)}</textarea>
+  <span class="hint">Lipește tot cântecul, cu titlu și artist sus dacă le ai: completez singur câmpurile de mai sus. Recunosc acordurile scrise deasupra versurilor și formatul ChordPro; rânduri ca „Refren:” devin titluri de secțiune.</span></label>
+  <div><b>Previzualizare</b><div class="prev lyr" id="pv" style="--fs:17px"></div></div>
+  <div class="actions"><button class="btn primary" type="submit">Salvează</button><button class="btn" type="button" data-extract>Completează din text</button><button class="btn" type="button" data-go="${S.id?"song":"list"}" ${S.id?`data-id="${esc(S.id)}"`:""}>Renunță</button>
+  ${S.id?`<button class="btn ghost" type="button" data-del="${esc(S.id)}" style="color:var(--fire);margin-left:auto">Șterge</button>`:""}</div>
+  </form></main>`;
+}
+function preview(){const t=$("#tx"),p=$("#pv");if(!t||!p)return;const cp=toChordPro(t.value);p.innerHTML=parseSong(cp).slice(0,24).map(b=>b.type==="gap"?`<div class="gap"></div>`:b.type==="label"?`<div class="lbl">${esc(b.text)}</div>`:lineHTML(b)).join("")||`<span class="hint">Aici vezi cum arată.</span>`}
+
+/* ---- derulare automată (acumulator pentru viteze mici) ---- */
+let raf=0,last=0,acc=0,lock=null;
+function step(ts){if(!S.playing)return;const dt=last?Math.min(ts-last,100):16;last=ts;acc+=S.speed*dt/1000*1.6;
+  if(acc>=1){const px=Math.floor(acc);acc-=px;window.scrollBy(0,px);
+    const se=document.scrollingElement;if(se.scrollTop+innerHeight>=se.scrollHeight-2){stopScroll();render();return}}
+  raf=requestAnimationFrame(step)}
+async function startScroll(){S.playing=true;last=0;acc=0;raf=requestAnimationFrame(step);try{lock=await navigator.wakeLock?.request("screen")}catch(e){}}
+function stopScroll(){S.playing=false;cancelAnimationFrame(raf);try{lock?.release()}catch(e){}lock=null}
+
+/* ---- completare automată după paste ---- */
+function autoFill(clean,fallbackTitle){
+  const tx=$("#tx");if(!tx)return;const m=extractMeta(tx.value),got=[];
+  if(!m.title&&fallbackTitle)m.title=fallbackTitle;
+  const put=(id,v,lab)=>{const el=$(id);if(!v||!el)return;if(!el.value.trim()||el.dataset.auto===el.value){el.value=v;el.dataset.auto=v;el.classList.add("filled");got.push(lab)}};
+  put("#ti",m.title,m.guessTitle?"titlul (după primul vers)":"titlul");put("#ar",m.artist,"artistul");put("#ca",m.category,"categoria");put("#cp",m.capo,"capodastrul");put("#ky",m.key,"tonalitatea");
+  if(clean&&m.body!==tx.value)tx.value=m.body;
+  $("#auto").textContent=got.length?"Am completat "+got.join(", ")+". Verifică-le.":"Nu am găsit titlu sau alte detalii în text.";
+  preview();
+}
+document.addEventListener("paste",e=>{if(e.target.id==="tx")setTimeout(()=>autoFill(true),0)});
+/* ---- randare și evenimente ---- */
+function render(){
+  const a=$("#app");
+  if(S.view==="form"&&$("#f"))return; // nu rescriem formularul cât scrii
+  a.innerHTML=S.view==="song"?songView():S.view==="form"?formView():listView();
+  if(S.view==="form")preview();
+}
+document.addEventListener("input",e=>{
+  if(e.target.id==="q"){S.q=e.target.value;const pos=e.target.selectionStart;render();const q=$("#q");q.focus();q.setSelectionRange(pos,pos)}
+  if(e.target.id==="tx")preview();
+  if(["ti","ar","ca","cp","ky"].includes(e.target.id)){e.target.classList.remove("filled");delete e.target.dataset.auto}
+});
+document.addEventListener("change",async e=>{
+  if(e.target.id!=="file")return;const f=e.target.files[0];if(!f)return;
+  $("#tx").value=await f.text();autoFill(true,f.name.replace(/\.[^.]+$/,"").replace(/[_]+/g," "));
+});
+document.addEventListener("submit",async e=>{
+  if(e.target.id!=="f")return;e.preventDefault();
+  const body=toChordPro($("#tx").value);
+  const old=S.songs.find(x=>x.id===S.id);
+  const song={id:S.id||("s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),title:$("#ti").value.trim()||"Fără titlu",artist:$("#ar").value.trim(),category:$("#ca").value.trim()||"Altele",capo:$("#cp").value.trim(),key:$("#ky").value.trim(),body,created:old?.created||new Date().toISOString(),updated:new Date().toISOString()};
+  const btn=e.target.querySelector("[type=submit]");btn.disabled=true;btn.textContent="Se salvează…";
+  try{await store.save(song);S.view="song";S.id=song.id;$("#app").innerHTML="";render();window.scrollTo(0,0);toast("Salvat")}
+  catch(err){btn.disabled=false;btn.textContent="Salvează";
+    toast(err?.code==="bad_key"?"N-am salvat: lipsește codul grupului.":navigator.onLine===false?"Ești offline. Salvează când ai semnal.":"Nu s-a salvat. Încearcă din nou.")}
+});
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button,[data-open]");
+  if(!t){if(S.view==="song"&&e.target.closest("#sheet")){S.playing?stopScroll():startScroll();updBar()}return}
+  const d=t.dataset;
+  if(d.go){if(d.go==="add"){S.view="form";S.id=null;$("#app").innerHTML="";render();window.scrollTo(0,0)}else go(d.go,d.id)}
+  else if(d.open)go("song",d.open);
+  else if(d.cat){S.cat=d.cat;render()}
+  else if("sync" in d){sync().then(()=>toast(S.stale?"Fără conexiune":"Listă actualizată"))}
+  else if("swap" in d){const ti=$("#ti"),ar=$("#ar"),v=ti.value;ti.value=ar.value;ar.value=v;delete ti.dataset.auto;delete ar.dataset.auto}
+  else if("extract" in d)autoFill(true);
+  else if(d.fav){S.favs=S.favs.includes(d.fav)?S.favs.filter(x=>x!==d.fav):[...S.favs,d.fav];LS.set("favs",S.favs);render()}
+  else if(d.edit){stopScroll();S.tr=0;S.view="form";S.id=d.edit;$("#app").innerHTML="";render();window.scrollTo(0,0)}
+  else if(d.del){const id=d.del;ask("Ștergi cântecul pentru toată lumea?",async()=>{try{await store.remove(id);go("list")}catch(err){toast(err?.code==="bad_key"?"N-am șters: lipsește codul grupului.":"Nu s-a putut șterge.")}})}
+  else if("play" in d){S.playing?stopScroll():startScroll();updBar()}
+  else if(d.sp){S.speed=Math.max(1,Math.min(99,S.speed+(+d.sp)*(S.speed>=10?2:1)));LS.set("spd",S.speed);$("#spv").textContent=S.speed}
+  else if(d.tr){S.tr=(S.tr+(+d.tr)+18)%12-6;keep()}
+  else if(d.fs){S.fs=Math.max(13,Math.min(34,S.fs+(+d.fs)*2));LS.set("fs",S.fs);const l=$(".lyr");if(l)l.style.setProperty("--fs",S.fs+"px")}
+});
+function updBar(){const b=$("[data-play]");if(b)b.textContent=S.playing?"❚❚ Pauză":"▶ Derulează"}
+function keep(){const y=scrollY,p=S.playing;render();window.scrollTo(0,y);if(p)updBar()}
+document.addEventListener("keydown",e=>{if(S.view!=="song"||e.target.matches("input,textarea"))return;if(e.key===" "){e.preventDefault();S.playing?stopScroll():startScroll();updBar()}});
+render();
+boot();
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&S.view!=="form")sync()});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
