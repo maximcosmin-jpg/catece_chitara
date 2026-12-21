@@ -1,7 +1,7 @@
 // Cântece de Chitară: aplicația merge și fără semnal.
 // Pagina și config.js se iau întâi de pe internet (ca să vezi mereu ultima versiune),
 // iar din copia de pe telefon doar când nu ai semnal. Iconițele și fonturile se țin în cache.
-const CACHE = "cantece-v7";
+const CACHE = "cantece-v8";
 const SHELL = ["./", "index.html", "config.js", "manifest.webmanifest", "icons/icon-192.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
